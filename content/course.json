@@ -97,5 +97,7 @@
   ],
   "$schema": "../node_modules/@lprakashv/course-board/schemas/manifest.json",
   "description": "Learn system design one step at a time.",
-  "preset": "slate"
+  "preset": "slate",
+  "theme": "theme.css",
+  "extension": "extensions.js"
 }
