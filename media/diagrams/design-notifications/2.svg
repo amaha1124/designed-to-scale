@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 204" width="1024" height="204" role="img" aria-label="App (in focus): Sends notices. Notification API (in focus): Accepts send requests. A burst can be 10 times the average.. Flow: App to Notification API: Estimate traffic."><style>.node-stroke,.arrow-ink,.arrow-halo{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.node-stroke{stroke:#383542;stroke-width:1.4}
+.node-paper{fill:#fffefa}
+.is-active .node-paper{fill:#e9e6ff}
+.is-active .node-stroke{stroke:#5140a0;stroke-width:1.9}
+.is-new .node-paper,.node-added rect{fill:#d9f4e6}
+.is-new .node-stroke,.node-added rect{stroke:#216342}
+text{font-family:system-ui,sans-serif}
+.node-added text{fill:#216342;font-size:12px;font-weight:750}
+.node-name{fill:#383542;font-size:20px;font-weight:650}
+.node-caption{fill:#383542;font-size:16px}
+.node-note{fill:#674110;font-size:16px;font-weight:650}
+.note-rule{stroke:#674110;stroke-dasharray:3 2}
+.arrow-halo{stroke:#fffefa;stroke-width:6}
+.arrow-ink{stroke:#5140a0;stroke-width:1.6}
+.arrow-label rect{fill:#fffefa;stroke:#5140a0;stroke-opacity:.22}
+.arrow-label text{fill:#5140a0;font-size:15px;font-weight:650}</style><g aria-hidden="true"><path class="arrow-halo" d="M245.0 102.0 L779.0 102.0"/><path class="arrow-ink" d="M244.3 102.7 C405.2 103.5, 618.8 103.0, 779.0 102.0 M244.4 102.4 C405.2 103.5, 618.8 103.0, 779.0 102.0"/><path class="arrow-ink" d="M769.3 96.8 C775.2 99.2, 775.2 99.2, 779.0 102.0 M779.0 102.0 C775.2 104.8, 775.2 104.8, 769.3 107.2"/><g class="board-node is-active" data-node="0">      <rect class="node-paper" x="60" y="36" width="180" height="132"/><path class="node-stroke" d="M58.98 36.39 C118.00 34.20, 178.99 36.63, 243.18 37.19 M239.53 36.16 C239.83 79.62, 241.63 122.42, 240.86 171.16 M241.66 167.63 C182.98 168.59, 122.28 166.18, 57.05 167.54 M60.86 170.30 C58.74 127.00, 58.59 81.78, 60.14 33.29"/><text class="node-name" x="150.0" y="98.5" text-anchor="middle">App</text><text class="node-caption" x="150.0" y="120.5" text-anchor="middle">Sends notices</text>    </g><g class="board-node is-active" data-node="1">      <rect class="node-paper" x="784" y="36" width="180" height="132"/><path class="node-stroke" d="M782.28 35.30 C842.11 35.73, 900.23 34.26, 966.91 36.72 M963.38 32.69 C963.06 75.75, 962.28 120.57, 963.82 171.85 M966.99 167.89 C905.50 168.76, 848.01 169.96, 779.12 167.82 M784.25 168.23 C782.03 126.02, 783.74 83.64, 783.51 32.25"/><text class="node-name" x="874.0" y="81.5" text-anchor="middle">Notification</text><text class="node-name" x="874.0" y="98.5" text-anchor="middle">API</text><text class="node-caption" x="874.0" y="120.5" text-anchor="middle">Accepts send</text><text class="node-caption" x="874.0" y="137.5" text-anchor="middle">requests</text>    </g><g class="arrow-label"><rect x="443.3" y="78.0" width="137.4" height="22" rx="4"/><text x="512.0" y="94.5" text-anchor="middle" textLength="124.8" lengthAdjust="spacingAndGlyphs">Estimate traffic</text></g></g></svg>
