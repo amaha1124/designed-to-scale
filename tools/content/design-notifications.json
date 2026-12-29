@@ -1,0 +1,42 @@
+{
+  "title": "Design a Notification Service",
+  "summary": "Deliver notices at scale: filter by preference, queue by priority, and retry until a channel succeeds.",
+  "steps": [
+    {
+      "title": "Define the contract",
+      "body": "An app asks us to notify a user; the user receives it on some channel.\n\n- **Accept fast**: ack within 200 ms, deliver later.\n- Support **push, email, and SMS** behind one API.\n- A notice is **at-least-once**: duplicates are better than silence.\n\n**Priority:** Accept and queue reliably. Delivery speed per channel comes second.\n\n> **Assumption.** The sender names the user and channel; template rendering is out of scope.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | Estimate next |\n| Queue | Undecided |\n| Channels | Undecided |\n| Failure handling | Undecided |"
+    },
+    {
+      "title": "Estimate the load",
+      "body": "Assume **100 million notices/day** across all channels.\n\n| Quantity | Estimate |\n| --- | --- |\n| Average rate | 100M ÷ 86,400 ≈ **1,160/s** |\n| Peak (5×) | **5,800/s** |\n| Queue retention | 24 h of backlog ≈ **100 million messages** |\n| Notice size | About 500 B → **50 GB** if fully buffered |\n\nThe queue must absorb **bursts 10× the average** without dropping notices.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **5,800/s peak** |\n| Queue | Undecided |\n| Channels | Undecided |\n| Failure handling | Undecided |"
+    },
+    {
+      "title": "Accept fast, queue the rest",
+      "body": "Never deliver inside the API request. Providers are **slow and rate limited**.\n\n- The API validates, then **enqueues**: one message per notice.\n- The response is \"accepted\", not \"delivered\".\n- A **priority** field orders the queue: urgent (security codes) before bulk (marketing).\n\n| Choice | Effect |\n| --- | --- |\n| Deliver in request | One slow provider stalls every caller |\n| Enqueue first | The API answers in milliseconds regardless of providers |\n\n> **Note.** \"Accepted\" means the notice is durable in the queue.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **5,800/s peak** |\n| Queue | **Priority, durable** |\n| Channels | Undecided |\n| Failure handling | Undecided |"
+    },
+    {
+      "title": "Deliver with workers",
+      "body": "**Workers** pull from the queue and call providers in parallel.\n\n- Worker count scales with **backlog depth**, not request rate.\n- One worker handles one notice at a time; a slow provider only slows its own worker.\n- After a successful send, the worker **marks the notice sent** (idempotently).\n\n| Quantity | Estimate |\n| --- | --- |\n| Provider call | 200–800 ms each |\n| Workers at peak | 5,800/s × 0.5 s ≈ **2,900 concurrent calls** → thousands of workers |\n| Parallelism | Partitions or competing consumers; no worker owns a message |\n\n> **Assumption.** At-least-once delivery: a crash between send and ack can duplicate a notice.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **5,800/s peak** |\n| Queue | **Priority, durable** |\n| Channels | **Worker pool** |\n| Failure handling | Undecided |"
+    },
+    {
+      "title": "One provider per channel",
+      "body": "Each channel has its own provider with its own limits.\n\n| Channel | Provider traits |\n| --- | --- |\n| Push | Cheap, instant, needs device tokens |\n| Email | Cheap, seconds of delay, bounce handling |\n| SMS | **Expensive**, high delivery trust, strict rate limits |\n\n- The worker picks the provider from the **channel field**.\n- Wrap each provider behind one interface: `send(to, body) → ok | retryable | dead`.\n- **Circuit breaker** per provider: stop calling it while it is clearly down.\n\n> **Note.** Rate limits are per provider account: track usage and slow down before the provider rejects.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **5,800/s peak** |\n| Queue | **Priority, durable** |\n| Channels | **Workers + per-channel providers** |\n| Failure handling | Undecided |"
+    },
+    {
+      "title": "Retry, then park",
+      "body": "Providers fail. The retry policy decides how long we try.\n\n1. `retryable` answer → requeue with **backoff**: 1 s, 2 s, 4 s, … up to 5 attempts.\n2. `dead` answer (bad token, invalid address) → **no retry**; park it.\n3. Still failing after 5 attempts → move to the **dead letter queue** (DLQ).\n\n| Outcome | Path |\n| --- | --- |\n| Sent | Mark done |\n| Retryable | Back to the queue, later |\n| Permanent failure | DLQ, for a human or a fix-and-replay job |\n\n> **Note.** The DLQ is not a trash can: it is reviewed. A full DLQ alerts on-call.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **5,800/s peak** |\n| Queue | **Priority, durable** |\n| Channels | **Workers + per-channel providers** |\n| Failure handling | **Backoff ×5, then DLQ** |"
+    },
+    {
+      "title": "Filter before the queue",
+      "body": "The cheapest send is the one never made. Check **preferences** at the API:\n\n- Muted channels are **dropped** before enqueue (except security notices).\n- **Quiet hours**: hold non-urgent notices until morning.\n- Frequency caps: \"no more than 3 marketing notices/day\".\n\n| Check | Result |\n| --- | --- |\n| Channel muted | Drop, record the reason |\n| Quiet hours, not urgent | Hold until the window opens |\n| Over the daily cap | Drop or defer to tomorrow |\n\n> **Assumption.** Security and transactional notices ignore mutes and quiet hours.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **5,800/s peak** |\n| Queue | **Filtered, priority, durable** |\n| Channels | **Workers + per-channel providers** |\n| Failure handling | **Backoff ×5, then DLQ** |"
+    },
+    {
+      "title": "Ride out a provider outage",
+      "body": "One provider down must not become a system-wide failure.\n\n| Failure | Response |\n| --- | --- |\n| Push provider down | Circuit opens; push notices **queue**; email keeps flowing |\n| Urgent notice, preferred channel down | **Fall back**: urgent → SMS if the user allows it |\n| Whole queue backed up | Workers scale up; the API still accepts; bulk waits |\n| DLQ growing | Alert: something is permanently failing at volume |\n\n- A circuit breaker **stops the bleeding**: no point hammering a dead provider.\n- Queued notices carry their **age**: over 1 hour old and urgent → escalate.\n\n> **Assumption.** Fallbacks are per notice priority; marketing never falls back to SMS.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **5,800/s peak** |\n| Queue | **Filtered, priority, durable** |\n| Channels | **Workers, breakers, fallbacks** |\n| Failure handling | **Backoff ×5, DLQ, escalation** |"
+    },
+    {
+      "title": "Close the design",
+      "body": "The finished path:\n\n1. The app sends a notice; the API checks preferences and accepts.\n2. The notice lands in a **priority queue**, durable.\n3. Workers pull, pick the channel's provider, and send.\n4. Failures retry with backoff ×5, then park in the **DLQ**.\n5. A provider outage opens its circuit; urgent notices fall back to another channel.\n\n**Tradeoffs this design accepts:**\n\n| Choice | Cost |\n| --- | --- |\n| At-least-once | Occasional duplicate notice |\n| Accept ≠ deliver | The app cannot know instant delivery; it polls or subscribes |\n| Drop muted at the API | The sender gets \"accepted\" even when the user will not see it |\n\n**Extend it:** per-tenant rate limits, delivery receipts from providers, or a template service.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **5,800/s peak** |\n| Queue | **Filtered, priority, durable** |\n| Channels | **Workers, breakers, fallbacks** |\n| Failure handling | **Backoff ×5, DLQ, escalation** |"
+    }
+  ]
+}

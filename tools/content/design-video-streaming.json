@@ -1,0 +1,42 @@
+{
+  "title": "Design a Video Streaming Service",
+  "summary": "Upload, transcode, and deliver video: async pipelines, object storage, and a CDN at the edge.",
+  "steps": [
+    {
+      "title": "Define the contract",
+      "body": "A viewer plays a video smoothly; a creator uploads one.\n\n- Playback starts in **under 2 seconds**.\n- Playback **adapts** to the connection without restarting.\n- An upload can be **hours long** and must not time out.\n\n**Priority:** Playback reliability first, upload speed second.\n\n> **Assumption.** Recommendations and comments are out of scope.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | Estimate next |\n| Upload path | Undecided |\n| Delivery | Undecided |\n| Counts | Undecided |"
+    },
+    {
+      "title": "Estimate the load",
+      "body": "Assume **500,000 hours watched/day** and **50,000 hours uploaded/day**.\n\n| Quantity | Estimate |\n| --- | --- |\n| Playback | 500,000 h ÷ 86,400 ≈ **6 h/s**, ×5 peak ≈ **30 h/s** |\n| Bitrate | 5 Mbps average → **30 h/s × 5 Mbps ≈ 19 GB/s** delivered |\n| Upload | 50,000 h/day ≈ **2.5 h/min** arriving |\n| New storage | 50,000 h × 1 GB/h ≈ **50 TB/day** raw |\n\nDelivery bandwidth dominates. **A CDN is not optional** at this size.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **19 GB/s delivered** |\n| Upload path | Undecided |\n| Delivery | Undecided |\n| Counts | Undecided |"
+    },
+    {
+      "title": "Upload without blocking",
+      "body": "Never stream an upload through the web app.\n\n- The upload service hands the creator a **short-lived URL** for object storage.\n- The creator's bytes go **straight to storage**.\n- The service registers the video only after storage confirms the receive.\n\n| Choice | Effect |\n| --- | --- |\n| Through the API | Long requests hold servers; restarts lose the file |\n| Direct to storage | Uploads survive; the API stays fast |\n\n> **Note.** A 2-hour raw file can be 20 GB. Only storage is built for that.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **19 GB/s delivered** |\n| Upload path | **Direct to storage** |\n| Delivery | Undecided |\n| Counts | Undecided |"
+    },
+    {
+      "title": "Transcode in the background",
+      "body": "A raw file must become playable **quality levels**. This is slow work, so it goes on a **queue**.\n\n1. Upload finishes → the service enqueues one job per quality level.\n2. Workers pull jobs, encode, and write the results to storage.\n3. The web app marks the video **ready** when the levels exist.\n\n| Quantity | Estimate |\n| --- | --- |\n| Jobs | 50,000 h × 4 levels = **200,000 jobs/day** ≈ **2.3 jobs/s** |\n| Worker time | About 0.5× real time → **about 60 workers** at average load |\n| Queue | At-least-once delivery; a worker crash re-runs the job |\n\n> **Assumption.** Encoding is idempotent: the same output path is overwritten safely.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **19 GB/s delivered** |\n| Upload path | **Direct to storage** |\n| Delivery | **Queue + workers** |\n| Counts | Undecided |"
+    },
+    {
+      "title": "Serve from a CDN",
+      "body": "Object storage is one place. Viewers are everywhere. A **CDN** puts copies near them.\n\n- Encoded segments are pushed or pulled to **edge points of presence**.\n- A viewer fetches from the nearest edge: **milliseconds, not a continent**.\n- On a cache miss, the edge fetches from the **origin** (object store) and keeps it.\n\n| Path | Typical latency |\n| --- | --- |\n| Edge hit | **10–50 ms** |\n| Origin fetch | **100–300 ms** |\n\n> **Note.** 95%+ of requests should be edge hits. That ratio is the metric that matters.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **19 GB/s delivered** |\n| Upload path | **Direct to storage** |\n| Delivery | **CDN + origin** |\n| Counts | Undecided |"
+    },
+    {
+      "title": "Cut video into segments",
+      "body": "The player does not download one giant file. The video is cut into **short segments** at **several quality levels**.\n\n- Segment length: **4 to 10 seconds**.\n- Levels: 240p, 480p, 720p, 1080p, 4K.\n- The player downloads a segment, then **chooses the next level** from the measured bandwidth.\n\n| Choice | Effect |\n| --- | --- |\n| One long file | One quality for the whole video; stalls end playback |\n| Segments + levels | Quality follows the connection; a stall only skips one segment |\n\n> **Assumption.** A manifest file lists the segments and levels for each video.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **19 GB/s delivered** |\n| Upload path | **Direct to storage** |\n| Delivery | **CDN, segmented, adaptive** |\n| Counts | Undecided |"
+    },
+    {
+      "title": "Count views off the hot path",
+      "body": "A viral video gets **millions of views per minute**. Incrementing one row per view would **hotspot**.\n\n- The edge emits a **view event**; nothing is written synchronously.\n- Events **batch** for a few seconds, then flush as one update.\n- The stored total is **slightly stale** — fine for a view count.\n\n| Quantity | Estimate |\n| --- | --- |\n| Peak events | 100,000 views/s on one video |\n| Write path | Batch of 10,000 → **10 updates/s** instead of 100,000 |\n\n> **Note.** Exact counts are for billing; approximate counts are for everyone else.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **19 GB/s delivered** |\n| Upload path | **Direct to storage** |\n| Delivery | **CDN, segmented, adaptive** |\n| Counts | **Batched off the hot path** |"
+    },
+    {
+      "title": "Absorb failures with the queue",
+      "body": "Failures are normal at this volume. The design absorbs them:\n\n| Failure | Response |\n| --- | --- |\n| Worker dies mid-job | The job returns to the queue; another worker runs it |\n| Origin slow | The CDN keeps serving **cached** segments; misses queue up |\n| Queue backs up | New uploads still register; \"processing\" lasts longer |\n| One edge down | The viewer's DNS or anycast routes to the **next edge** |\n\n- **Backlog is safe**: queued work waits, it does not fail.\n- Alert on queue age: if jobs wait over 30 minutes, add workers.\n\n> **Assumption.** Creators see \"processing\" rather than an error during a backlog.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **19 GB/s delivered** |\n| Upload path | **Direct to storage** |\n| Delivery | **CDN, segmented, adaptive** |\n| Counts | **Batched, backlog-safe** |"
+    },
+    {
+      "title": "Close the design",
+      "body": "The finished paths:\n\n**Upload:** creator → upload service → object storage → transcode queue → workers → encoded files in storage.\n\n**Playback:** viewer → CDN edge → (miss) origin store. The player picks quality per segment.\n\n**Counts:** edge events → batch → periodic totals.\n\n**Tradeoffs this design accepts:**\n\n| Choice | Cost |\n| --- | --- |\n| Transcode on a queue | Videos take minutes to appear after upload |\n| CDN in front of storage | Egress cost, but the only way to hit latency targets |\n| Approximate view counts | Slightly stale totals |\n\n**Extend it:** live streaming (a real-time ingest path), DRM, or per-region storage replication.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **19 GB/s delivered** |\n| Upload path | **Direct to storage** |\n| Delivery | **CDN, segmented, adaptive** |\n| Counts | **Batched, backlog-safe** |"
+    }
+  ]
+}

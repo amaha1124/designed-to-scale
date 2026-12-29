@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 204" width="1024" height="204" role="img" aria-label="Crawler (in focus): Fetches pages. Website (in focus): Serves HTML. Crawl storage undecided.. Flow: Crawler to Website: Fetch page. Website to Crawler: HTML response."><style>.node-stroke,.arrow-ink,.arrow-halo{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.node-stroke{stroke:#383542;stroke-width:1.4}
+.node-paper{fill:#fffefa}
+.is-active .node-paper{fill:#e9e6ff}
+.is-active .node-stroke{stroke:#5140a0;stroke-width:1.9}
+.is-new .node-paper,.node-added rect{fill:#d9f4e6}
+.is-new .node-stroke,.node-added rect{stroke:#216342}
+text{font-family:system-ui,sans-serif}
+.node-added text{fill:#216342;font-size:12px;font-weight:750}
+.node-name{fill:#383542;font-size:20px;font-weight:650}
+.node-caption{fill:#383542;font-size:16px}
+.node-note{fill:#674110;font-size:16px;font-weight:650}
+.note-rule{stroke:#674110;stroke-dasharray:3 2}
+.arrow-halo{stroke:#fffefa;stroke-width:6}
+.arrow-ink{stroke:#5140a0;stroke-width:1.6}
+.arrow-label rect{fill:#fffefa;stroke:#5140a0;stroke-opacity:.22}
+.arrow-label text{fill:#5140a0;font-size:15px;font-weight:650}</style><g aria-hidden="true"><path class="arrow-halo" d="M245.0 102.0 L779.0 102.0"/><path class="arrow-ink" d="M244.3 101.5 C405.2 103.5, 618.8 103.0, 779.0 102.0 M245.6 102.0 C405.2 103.5, 618.8 103.0, 779.0 102.0"/><path class="arrow-ink" d="M769.3 96.8 C775.2 99.2, 775.2 99.2, 779.0 102.0 M779.0 102.0 C775.2 104.8, 775.2 104.8, 769.3 107.2"/><path class="arrow-halo" d="M779.0 58.0 L245.0 58.0"/><path class="arrow-ink" d="M778.6 57.6 C618.8 56.5, 405.2 57.0, 245.0 58.0 M778.8 57.5 C618.8 56.5, 405.2 57.0, 245.0 58.0"/><path class="arrow-ink" d="M254.7 63.2 C248.8 60.8, 248.8 60.8, 245.0 58.0 M245.0 58.0 C248.8 55.2, 248.8 55.2, 254.7 52.8"/><g class="board-node is-active" data-node="0">      <rect class="node-paper" x="60" y="36" width="180" height="132"/><path class="node-stroke" d="M56.96 36.28 C118.43 37.34, 177.95 37.92, 242.23 36.09 M239.86 33.25 C238.22 77.77, 241.42 120.37, 240.87 170.46 M242.41 167.34 C183.18 170.00, 124.57 168.86, 55.55 167.23 M59.04 170.04 C60.25 125.63, 61.80 82.02, 60.13 32.40"/><text class="node-name" x="150.0" y="98.5" text-anchor="middle">Crawler</text><text class="node-caption" x="150.0" y="120.5" text-anchor="middle">Fetches pages</text>    </g><g class="board-node is-active" data-node="1">      <rect class="node-paper" x="784" y="36" width="180" height="132"/><path class="node-stroke" d="M781.99 36.16 C841.45 36.66, 899.66 36.27, 966.99 35.10 M964.80 33.87 C963.54 78.42, 963.89 121.20, 964.50 169.94 M966.32 168.90 C907.41 166.25, 848.32 166.45, 782.58 167.79 M784.13 169.24 C782.12 125.52, 784.17 80.62, 784.85 34.58"/><text class="node-name" x="874.0" y="98.5" text-anchor="middle">Website</text><text class="node-caption" x="874.0" y="120.5" text-anchor="middle">Serves HTML</text>    </g><g class="arrow-label"><rect x="466.7" y="78.0" width="90.6" height="22" rx="4"/><text x="512.0" y="94.5" text-anchor="middle" textLength="78.0" lengthAdjust="spacingAndGlyphs">Fetch page</text></g><g class="arrow-label"><rect x="455.0" y="34.0" width="114.0" height="22" rx="4"/><text x="512.0" y="50.5" text-anchor="middle" textLength="101.4" lengthAdjust="spacingAndGlyphs">HTML response</text></g></g></svg>

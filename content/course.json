@@ -85,7 +85,13 @@
         "hld-lld",
         "design-url-shortener",
         "design-news-feed",
-        "design-chat"
+        "design-chat",
+        "design-rate-limiter",
+        "design-ride-hailing",
+        "design-video-streaming",
+        "design-payments",
+        "design-notifications",
+        "design-web-crawler"
       ]
     }
   ],

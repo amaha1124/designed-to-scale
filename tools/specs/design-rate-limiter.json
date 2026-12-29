@@ -1,0 +1,137 @@
+{
+  "lesson": "design-rate-limiter",
+  "steps": [
+    {
+      "n": 1,
+      "caption": "The client sends requests; the limit rule and its storage are not chosen yet.",
+      "aria_extra": ["Internal design undecided."],
+      "nodes": [
+        {"id": 0, "col": 0, "row": 0, "name": "Client", "captions": ["Sends requests"], "state": "focus"},
+        {"id": 1, "col": 2, "row": 0, "name": "API servers", "captions": ["Serve the business API"], "state": "focus"}
+      ],
+      "arrows": [
+        {"from": 0, "to": 1, "label": "Send request"},
+        {"from": 1, "to": 0, "label": "Accept or 429", "offset": 44}
+      ]
+    },
+    {
+      "n": 2,
+      "caption": "The estimate sets the peak rate and how long a count must be kept.",
+      "aria_extra": ["Peak: 10,000 requests per second."],
+      "nodes": [
+        {"id": 0, "col": 0, "row": 0, "name": "Client", "captions": ["Sends requests"], "state": "focus"},
+        {"id": 1, "col": 2, "row": 0, "name": "API servers", "captions": ["Serve the business API"], "state": "focus"}
+      ],
+      "arrows": [
+        {"from": 0, "to": 1, "label": "Estimate traffic"}
+      ]
+    },
+    {
+      "n": 3,
+      "caption": "A limiter in front of the work rejects early and runs in every instance.",
+      "nodes": [
+        {"id": 0, "col": 0, "row": 0, "name": "Client", "captions": ["Sends requests"], "state": "focus"},
+        {"id": 2, "col": 1, "row": 0, "name": "Rate limiter", "captions": ["Rejects over-limit calls"], "notes": ["Runs in process"], "state": "new"},
+        {"id": 1, "col": 2, "row": 0, "name": "API servers", "captions": ["Serve the business API"], "state": "focus"}
+      ],
+      "arrows": [
+        {"from": 0, "to": 2, "label": "Send request"},
+        {"from": 2, "to": 1, "label": "Check then forward"}
+      ]
+    },
+    {
+      "n": 4,
+      "caption": "One shared counter keeps every instance on the same count.",
+      "aria_extra": ["Each instance must see the same count."],
+      "nodes": [
+        {"id": 0, "col": 0, "row": 0, "name": "Client", "captions": ["Sends requests"], "state": "context"},
+        {"id": 2, "col": 1, "row": 0, "name": "Rate limiter", "captions": ["Rejects over-limit calls"], "notes": ["Reads the shared count"], "state": "focus"},
+        {"id": 1, "col": 2, "row": 0, "name": "API servers", "captions": ["Serve the business API"], "state": "focus"},
+        {"id": 3, "col": 1, "row": 1, "name": "Counter store", "captions": ["Keeps counts with a TTL"], "notes": ["Atomic increment"], "state": "new"}
+      ],
+      "arrows": [
+        {"from": 2, "to": 3, "label": "INCR and expire"},
+        {"from": 3, "to": 2, "label": "New count", "offset": 0}
+      ]
+    },
+    {
+      "n": 5,
+      "caption": "A fixed window is cheap but allows a burst across the boundary.",
+      "aria_extra": ["A fixed window allows twice the limit at the boundary."],
+      "nodes": [
+        {"id": 0, "col": 0, "row": 0, "name": "Client", "captions": ["Sends requests"], "state": "context"},
+        {"id": 2, "col": 1, "row": 0, "name": "Rate limiter", "captions": ["Rejects over-limit calls"], "notes": ["Fixed window counter"], "state": "focus"},
+        {"id": 1, "col": 2, "row": 0, "name": "API servers", "captions": ["Serve the business API"], "state": "context"},
+        {"id": 3, "col": 1, "row": 1, "name": "Counter store", "captions": ["Keeps counts with a TTL"], "notes": ["One key per window"], "state": "focus"}
+      ],
+      "arrows": [
+        {"from": 2, "to": 3, "label": "Count in this window"},
+        {"from": 3, "to": 2, "label": "Count and TTL", "offset": 0}
+      ]
+    },
+    {
+      "n": 6,
+      "caption": "A token bucket smooths bursts with a refill rate and a burst size.",
+      "aria_extra": ["A token bucket allows short bursts by design."],
+      "nodes": [
+        {"id": 0, "col": 0, "row": 0, "name": "Client", "captions": ["Sends requests"], "state": "context"},
+        {"id": 2, "col": 1, "row": 0, "name": "Rate limiter", "captions": ["Rejects over-limit calls"], "notes": ["Token bucket", "Refill and burst size"], "state": "focus"},
+        {"id": 1, "col": 2, "row": 0, "name": "API servers", "captions": ["Serve the business API"], "state": "context"},
+        {"id": 3, "col": 1, "row": 1, "name": "Counter store", "captions": ["Keeps counts with a TTL"], "notes": ["Tokens left + last refill"], "state": "focus"}
+      ],
+      "arrows": [
+        {"from": 2, "to": 3, "label": "Take one token"},
+        {"from": 3, "to": 2, "label": "Tokens left", "offset": 0}
+      ]
+    },
+    {
+      "n": 7,
+      "caption": "When the store is slow or down, the fallback decides the outcome.",
+      "aria_extra": ["Decide fail-open or fail-closed before launch."],
+      "nodes": [
+        {"id": 0, "col": 0, "row": 0, "name": "Client", "captions": ["Sends requests"], "state": "focus"},
+        {"id": 2, "col": 1, "row": 0, "name": "Rate limiter", "captions": ["Rejects over-limit calls"], "notes": ["Store slow or down", "Fail open or closed"], "state": "focus"},
+        {"id": 1, "col": 2, "row": 0, "name": "API servers", "captions": ["Serve the business API"], "state": "focus"},
+        {"id": 3, "col": 1, "row": 1, "name": "Counter store", "captions": ["Keeps counts with a TTL"], "notes": ["May be unavailable"], "state": "focus"}
+      ],
+      "arrows": [
+        {"from": 0, "to": 2, "label": "Send request"},
+        {"from": 2, "to": 1, "label": "Allow or hold"},
+        {"from": 2, "to": 3, "label": "Read with timeout", "offset": 0}
+      ]
+    },
+    {
+      "n": 8,
+      "caption": "One hot key can carry all the traffic; spread it or accept the cost.",
+      "aria_extra": ["A single popular user becomes one hot key."],
+      "nodes": [
+        {"id": 0, "col": 0, "row": 0, "name": "Client", "captions": ["Sends requests"], "state": "context"},
+        {"id": 2, "col": 1, "row": 0, "name": "Rate limiter", "captions": ["Rejects over-limit calls"], "notes": ["Key = user + route"], "state": "focus"},
+        {"id": 1, "col": 2, "row": 0, "name": "API servers", "captions": ["Serve the business API"], "state": "context"},
+        {"id": 3, "col": 1, "row": 1, "name": "Counter store", "captions": ["Keeps counts with a TTL"], "notes": ["Hot key risk"], "state": "focus"},
+        {"id": 4, "col": 2, "row": 1, "name": "Metrics", "captions": ["Records rejections"], "notes": ["Alert on sudden drops"], "state": "new"}
+      ],
+      "arrows": [
+        {"from": 2, "to": 3, "label": "Count per key"},
+        {"from": 2, "to": 4, "label": "Record outcome"}
+      ]
+    },
+    {
+      "n": 9,
+      "caption": "The finished design: check early, count centrally, watch the result.",
+      "nodes": [
+        {"id": 0, "col": 0, "row": 0, "name": "Client", "captions": ["Sends requests"], "state": "focus"},
+        {"id": 2, "col": 1, "row": 0, "name": "Rate limiter", "captions": ["Rejects over-limit calls"], "notes": ["Token bucket", "Fail open or closed"], "state": "focus"},
+        {"id": 1, "col": 2, "row": 0, "name": "API servers", "captions": ["Serve the business API"], "state": "focus"},
+        {"id": 3, "col": 1, "row": 1, "name": "Counter store", "captions": ["Keeps counts with a TTL"], "notes": ["Atomic per key"], "state": "focus"},
+        {"id": 4, "col": 2, "row": 1, "name": "Metrics", "captions": ["Records rejections"], "notes": ["Alert on sudden drops"], "state": "focus"}
+      ],
+      "arrows": [
+        {"from": 0, "to": 2, "label": "Send request"},
+        {"from": 2, "to": 1, "label": "Allow to the API"},
+        {"from": 2, "to": 3, "label": "Count the call"},
+        {"from": 2, "to": 4, "label": "Record outcome"}
+      ]
+    }
+  ]
+}

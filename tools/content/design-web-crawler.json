@@ -1,0 +1,42 @@
+{
+  "title": "Design a Web Crawler",
+  "summary": "Crawl the web politely: a shared frontier, per-domain pacing, dedup at two levels, and raw pages in object storage.",
+  "steps": [
+    {
+      "title": "Define the contract",
+      "body": "A crawler fetches pages, extracts links, and stores what it found.\n\n- **Polite**: one request at a time per domain, honor `robots.txt`.\n- **No page twice**: the same URL is fetched at most once per crawl.\n- **Resumable**: a crash restarts from the frontier, not from zero.\n\n**Priority:** Politeness and dedup first. Raw speed comes later.\n\n> **Assumption.** JavaScript-rendered pages are out of scope; we fetch plain HTML.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | Estimate next |\n| Frontier | Undecided |\n| Dedup | Undecided |\n| Storage | Undecided |"
+    },
+    {
+      "title": "Estimate the load",
+      "body": "Assume **1 billion pages** at **1 KB each**.\n\n| Quantity | Estimate |\n| --- | --- |\n| Raw HTML | 1B × 1 KB = **1 TB** |\n| With metadata + indexes | About **3–5 TB** |\n| Links per page | ~50 → **50 billion link extractions** |\n| Polite rate | 1 request/s per domain → many domains in parallel |\n\nOne domain at a time is slow only if we crawl **one domain**. We crawl thousands.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **1 billion pages, 1 TB raw** |\n| Frontier | Undecided |\n| Dedup | Undecided |\n| Storage | Undecided |"
+    },
+    {
+      "title": "Hold URLs in a frontier",
+      "body": "Every known URL waits in the **URL frontier** before it is fetched.\n\n- The frontier is a **queue of URLs**, not a list in memory: it survives restarts.\n- Split it **per domain** so one site never starves another.\n- Priority: fresh or important URLs first; marketing pages last.\n\n| Choice | Effect |\n| --- | --- |\n| Fetch links immediately | A popular page floods the crawler; polite limits ignored |\n| Frontier first | Pacing, priority, and resume all become possible |\n\n> **Note.** \"Enqueued\" does not mean \"fetched\": the frontier is the plan.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **1 billion pages, 1 TB raw** |\n| Frontier | **Durable, per-domain** |\n| Dedup | Undecided |\n| Storage | Undecided |"
+    },
+    {
+      "title": "Fetch, then parse links",
+      "body": "A fetcher pulls one URL from the frontier, downloads it, and hands the HTML to the parser.\n\n1. Dequeue one URL for a free domain.\n2. Fetch with a timeout (10 s) and a size cap (1 MB).\n3. The parser extracts `<a href>` links, normalizes them, and returns them.\n4. New links go back to the **frontier** (after dedup).\n\n| Quantity | Estimate |\n| --- | --- |\n| Links per page | About 50 |\n| Frontier growth | 1B pages × 50 = **50B candidate links** |\n| Parser cost | Cheap: string work, milliseconds per page |\n\n> **Assumption.** Redirects are followed up to 5 hops, then the page is dropped.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **1 billion pages, 1 TB raw** |\n| Frontier | **Durable, per-domain** |\n| Dedup | Undecided |\n| Storage | Undecided |"
+    },
+    {
+      "title": "Remember what you have seen",
+      "body": "50 billion links, most already known. Dedup happens **before enqueue**.\n\n- **Level 1:** a Bloom filter in memory: \"probably seen\" → skip without a disk hit.\n- **Level 2:** a URL store (SQL or KV) confirms \"definitely seen\" before enqueue.\n- Normalize first: strip fragments, sort query params, resolve relative links.\n\n| Check | Action |\n| --- | --- |\n| Bloom says no | Enqueue immediately (it is new) |\n| Bloom says maybe, store says no | Enqueue, update the store |\n| Store says yes | **Drop**: already crawled or queued |\n\n> **Note.** A Bloom filter has false positives: a few new URLs are skipped. Acceptable at 1B scale.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **1 billion pages, 1 TB raw** |\n| Frontier | **Durable, per-domain** |\n| Dedup | **Bloom filter + URL store** |\n| Storage | Undecided |"
+    },
+    {
+      "title": "Be polite: robots and pacing",
+      "body": "A crawler that ignores `robots.txt` gets blocked — or worse, sued.\n\n- Fetch `/robots.txt` **once per domain**, cache it (24 h).\n- Honor `Disallow` rules and `Crawl-delay` if present.\n- **One in-flight request per domain**; the frontier enforces the pacing.\n\n| Rule | Enforcement |\n| --- | --- |\n| Disallowed path | Drop the URL at dequeue time |\n| Crawl-delay: 2 s | Domain queue waits 2 s between fetches |\n| 429 / 503 with Retry-After | Back off, do not retry immediately |\n\n> **Assumption.** We identify ourselves with a real `User-Agent` and contact URL.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **1 billion pages, 1 TB raw** |\n| Frontier | **Durable, per-domain, polite** |\n| Dedup | **Bloom filter + URL store** |\n| Storage | Undecided |"
+    },
+    {
+      "title": "Store raw pages apart from metadata",
+      "body": "HTML is bulky and write-once; metadata is small and queried.\n\n| What | Where | Why |\n| --- | --- | --- |\n| Raw HTML | **Object storage** (S3-like), keyed by content hash | Cheap, immutable, 1 TB fits easily |\n| Metadata (URL, fetch time, status, hash) | **SQL** | Indexed queries: \"when did we last fetch X?\" |\n| Link graph | **Edge table** or separate store | 50B edges: too big for one hot table |\n\n- Store the raw page **before** parsing: a parser crash must not lose the fetch.\n- Content hash doubles as **content dedup**: same bytes, same object.\n\n> **Assumption.** Object storage costs stay low; we keep pages for 90 days, metadata forever.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **1 billion pages, 1 TB raw** |\n| Frontier | **Durable, per-domain, polite** |\n| Dedup | **Bloom filter + URL store** |\n| Storage | **Object store + SQL metadata** |"
+    },
+    {
+      "title": "Scale fetchers, not the frontier",
+      "body": "One machine cannot fetch 1B pages in reasonable time. Add **fetchers**.\n\n- Many fetchers **compete** on the same frontier: each pulls the next ready URL.\n- The frontier stays the single source of pacing: adding fetchers does not add politeness violations (per-domain locks live there).\n- Parsers and storage writers scale the same way: stateless workers behind shared queues.\n\n| Quantity | Estimate |\n| --- | --- |\n| Fetch rate target | 500 pages/s across all domains |\n| Fetchers needed | 500 × 0.5 s avg = **250 concurrent** → ~300 workers |\n| Frontier size | Up to **tens of billions** of URLs → partitioned store |\n\n> **Assumption.** The frontier itself is partitioned by domain hash; no single queue holds everything.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **1 billion pages, 1 TB raw** |\n| Frontier | **Partitioned, per-domain, polite** |\n| Dedup | **Bloom filter + URL store** |\n| Storage | **Object store + SQL, shared by workers** |"
+    },
+    {
+      "title": "Close the design",
+      "body": "The finished path:\n\n1. URLs wait in a **durable, per-domain frontier**.\n2. A fetcher dequeues, respects robots and pacing, and downloads the page.\n3. The raw HTML goes to **object storage**; the parser extracts links.\n4. Links are normalized and deduped through a **Bloom filter + URL store**.\n5. New links re-enter the frontier; fetchers scale horizontally.\n\n**Tradeoffs this design accepts:**\n\n| Choice | Cost |\n| --- | --- |\n| Bloom filter dedup | A few new URLs are falsely skipped |\n| One request per domain | Total speed depends on domain count, not fetcher count |\n| Raw HTML kept 90 days | Old pages must be re-fetched if needed again |\n| Front-crawl only | JavaScript-rendered content is missed |\n\n**Extend it:** content-change detection via hashes, a priority scheduler by page rank, or a replay API that re-crawls a domain on demand.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **1 billion pages, 1 TB raw** |\n| Frontier | **Partitioned, per-domain, polite** |\n| Dedup | **Bloom filter + URL store** |\n| Storage | **Object store + SQL, shared by workers** |"
+    }
+  ]
+}

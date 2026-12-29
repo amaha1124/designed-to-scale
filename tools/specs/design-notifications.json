@@ -1,0 +1,858 @@
+{
+  "lesson": "design-notifications",
+  "steps": [
+    {
+      "n": 1,
+      "caption": "An app sends a notice; how it reaches the user is not chosen yet.",
+      "aria_extra": [
+        "Delivery path undecided."
+      ],
+      "nodes": [
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "App",
+          "captions": [
+            "Sends notices"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 2,
+          "row": 0,
+          "name": "Notification API",
+          "captions": [
+            "Accepts send requests"
+          ],
+          "state": "focus"
+        }
+      ],
+      "arrows": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "Send notice"
+        },
+        {
+          "from": 1,
+          "to": 0,
+          "label": "Accepted",
+          "offset": 44
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "caption": "The estimate sets send volume and how long retries may take.",
+      "aria_extra": [
+        "A burst can be 10 times the average."
+      ],
+      "nodes": [
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "App",
+          "captions": [
+            "Sends notices"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 2,
+          "row": 0,
+          "name": "Notification API",
+          "captions": [
+            "Accepts send requests"
+          ],
+          "state": "focus"
+        }
+      ],
+      "arrows": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "Estimate traffic"
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "caption": "Accept fast, then do the slow delivery work from a queue.",
+      "nodes": [
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "App",
+          "captions": [
+            "Sends notices"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 1,
+          "row": 0,
+          "name": "Notification API",
+          "captions": [
+            "Accepts send requests"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 2,
+          "col": 2,
+          "row": 0,
+          "name": "Priority queue",
+          "captions": [
+            "Holds pending notices"
+          ],
+          "notes": [
+            "Urgent before bulk"
+          ],
+          "state": "new"
+        }
+      ],
+      "arrows": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "Send notice"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "Enqueue"
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "caption": "Workers pull from the queue so one slow channel cannot block the rest.",
+      "nodes": [
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "App",
+          "captions": [
+            "Sends notices"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 1,
+          "col": 1,
+          "row": 0,
+          "name": "Notification API",
+          "captions": [
+            "Accepts send requests"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 2,
+          "col": 2,
+          "row": 0,
+          "name": "Priority queue",
+          "captions": [
+            "Holds pending notices"
+          ],
+          "notes": [
+            "Urgent before bulk"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 3,
+          "col": 1,
+          "row": 1,
+          "name": "Workers",
+          "captions": [
+            "Deliver in parallel"
+          ],
+          "notes": [
+            "Scale with backlog"
+          ],
+          "state": "new"
+        }
+      ],
+      "arrows": [
+        {
+          "from": 2,
+          "to": 3,
+          "label": "Pull highest"
+        },
+        {
+          "from": 3,
+          "to": 1,
+          "label": "Mark sent",
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "caption": "Each channel has its own provider; the worker picks one per notice.",
+      "aria_extra": [
+        "A provider outage affects one channel only."
+      ],
+      "nodes": [
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "App",
+          "captions": [
+            "Sends notices"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 1,
+          "col": 1,
+          "row": 0,
+          "name": "Notification API",
+          "captions": [
+            "Accepts send requests"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 2,
+          "col": 2,
+          "row": 0,
+          "name": "Priority queue",
+          "captions": [
+            "Holds pending notices"
+          ],
+          "notes": [
+            "Urgent before bulk"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 3,
+          "col": 1,
+          "row": 1,
+          "name": "Workers",
+          "captions": [
+            "Deliver in parallel"
+          ],
+          "notes": [
+            "Scale with backlog"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 4,
+          "col": 2,
+          "row": 1,
+          "name": "Email provider",
+          "captions": [
+            "Sends email"
+          ],
+          "notes": [
+            "Rate limited"
+          ],
+          "state": "new"
+        },
+        {
+          "id": 5,
+          "col": 0,
+          "row": 1,
+          "name": "Push provider",
+          "captions": [
+            "Sends push"
+          ],
+          "notes": [
+            "Device tokens"
+          ],
+          "state": "new"
+        },
+        {
+          "id": 6,
+          "col": 1,
+          "row": 2,
+          "name": "SMS provider",
+          "captions": [
+            "Sends texts"
+          ],
+          "notes": [
+            "Most expensive"
+          ],
+          "state": "new"
+        }
+      ],
+      "arrows": [
+        {
+          "from": 3,
+          "to": 4,
+          "label": "Email notice"
+        },
+        {
+          "from": 3,
+          "to": 5,
+          "label": "Push notice",
+          "offset": 0
+        },
+        {
+          "from": 3,
+          "to": 6,
+          "label": "SMS notice",
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "caption": "Failed sends retry with backoff; what still fails parks in a dead letter queue.",
+      "aria_extra": [
+        "A notice stops retrying after the limit is reached."
+      ],
+      "nodes": [
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "App",
+          "captions": [
+            "Sends notices"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 1,
+          "col": 1,
+          "row": 0,
+          "name": "Notification API",
+          "captions": [
+            "Accepts send requests"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 2,
+          "col": 2,
+          "row": 0,
+          "name": "Priority queue",
+          "captions": [
+            "Holds pending notices"
+          ],
+          "notes": [
+            "Urgent before bulk"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 3,
+          "col": 1,
+          "row": 1,
+          "name": "Workers",
+          "captions": [
+            "Deliver in parallel"
+          ],
+          "notes": [
+            "Retry 5 times",
+            "Backoff doubles"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 4,
+          "col": 2,
+          "row": 1,
+          "name": "Email provider",
+          "captions": [
+            "Sends email"
+          ],
+          "notes": [
+            "Rate limited"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 5,
+          "col": 0,
+          "row": 1,
+          "name": "Push provider",
+          "captions": [
+            "Sends push"
+          ],
+          "notes": [
+            "Device tokens"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 6,
+          "col": 1,
+          "row": 2,
+          "name": "SMS provider",
+          "captions": [
+            "Sends texts"
+          ],
+          "notes": [
+            "Most expensive"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 7,
+          "col": 0,
+          "row": 2,
+          "name": "Dead letter queue",
+          "captions": [
+            "Parks failed sends"
+          ],
+          "notes": [
+            "Reviewed, not retried"
+          ],
+          "state": "new"
+        }
+      ],
+      "arrows": [
+        {
+          "from": 3,
+          "to": 7,
+          "label": "After 5 failures"
+        },
+        {
+          "from": 7,
+          "to": 3,
+          "label": "Replay later",
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "caption": "Preferences and quiet hours filter the notice before it is ever queued.",
+      "aria_extra": [
+        "A muted user receives nothing, whatever the app asks."
+      ],
+      "nodes": [
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "App",
+          "captions": [
+            "Sends notices"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 1,
+          "col": 1,
+          "row": 0,
+          "name": "Notification API",
+          "captions": [
+            "Accepts send requests"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 2,
+          "col": 2,
+          "row": 0,
+          "name": "Priority queue",
+          "captions": [
+            "Holds pending notices"
+          ],
+          "notes": [
+            "Urgent before bulk"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 3,
+          "col": 1,
+          "row": 1,
+          "name": "Workers",
+          "captions": [
+            "Deliver in parallel"
+          ],
+          "notes": [
+            "Retry 5 times",
+            "Backoff doubles"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 4,
+          "col": 2,
+          "row": 1,
+          "name": "Email provider",
+          "captions": [
+            "Sends email"
+          ],
+          "notes": [
+            "Rate limited"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 5,
+          "col": 0,
+          "row": 1,
+          "name": "Push provider",
+          "captions": [
+            "Sends push"
+          ],
+          "notes": [
+            "Device tokens"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 6,
+          "col": 1,
+          "row": 2,
+          "name": "SMS provider",
+          "captions": [
+            "Sends texts"
+          ],
+          "notes": [
+            "Most expensive"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 7,
+          "col": 0,
+          "row": 2,
+          "name": "Dead letter queue",
+          "captions": [
+            "Parks failed sends"
+          ],
+          "notes": [
+            "Reviewed, not retried"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 8,
+          "col": 2,
+          "row": 2,
+          "name": "Preferences",
+          "captions": [
+            "Mutes and quiet hours"
+          ],
+          "notes": [
+            "Checked before queue"
+          ],
+          "state": "new"
+        }
+      ],
+      "arrows": [
+        {
+          "from": 1,
+          "to": 8,
+          "label": "Look up prefs"
+        },
+        {
+          "from": 8,
+          "to": 1,
+          "label": "Allowed channels",
+          "offset": 44
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "caption": "One provider down: that channel queues, the others keep flowing.",
+      "aria_extra": [
+        "Bulk traffic waits; urgent notices switch channel."
+      ],
+      "nodes": [
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "App",
+          "captions": [
+            "Sends notices"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 1,
+          "col": 1,
+          "row": 0,
+          "name": "Notification API",
+          "captions": [
+            "Accepts send requests"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 2,
+          "col": 2,
+          "row": 0,
+          "name": "Priority queue",
+          "captions": [
+            "Holds pending notices"
+          ],
+          "notes": [
+            "Urgent before bulk"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 3,
+          "col": 1,
+          "row": 1,
+          "name": "Workers",
+          "captions": [
+            "Deliver in parallel"
+          ],
+          "notes": [
+            "Skip dead channels"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 4,
+          "col": 2,
+          "row": 1,
+          "name": "Email provider",
+          "captions": [
+            "Sends email"
+          ],
+          "notes": [
+            "Down: circuit open"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 5,
+          "col": 0,
+          "row": 1,
+          "name": "Push provider",
+          "captions": [
+            "Sends push"
+          ],
+          "notes": [
+            "Device tokens"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 6,
+          "col": 1,
+          "row": 2,
+          "name": "SMS provider",
+          "captions": [
+            "Sends texts"
+          ],
+          "notes": [
+            "Fallback for urgent"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 7,
+          "col": 0,
+          "row": 2,
+          "name": "Dead letter queue",
+          "captions": [
+            "Parks failed sends"
+          ],
+          "notes": [
+            "Reviewed, not retried"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 8,
+          "col": 2,
+          "row": 2,
+          "name": "Preferences",
+          "captions": [
+            "Mutes and quiet hours"
+          ],
+          "notes": [
+            "Checked before queue"
+          ],
+          "state": "context"
+        }
+      ],
+      "arrows": [
+        {
+          "from": 3,
+          "to": 4,
+          "label": "Circuit open, skip"
+        },
+        {
+          "from": 3,
+          "to": 6,
+          "label": "Urgent via SMS",
+          "offset": 0
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "label": "Keep pulling",
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "n": 9,
+      "caption": "The finished design: filter, queue, deliver, retry, and park what fails.",
+      "nodes": [
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "App",
+          "captions": [
+            "Sends notices"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 1,
+          "row": 0,
+          "name": "Notification API",
+          "captions": [
+            "Accepts send requests"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 2,
+          "col": 2,
+          "row": 0,
+          "name": "Priority queue",
+          "captions": [
+            "Holds pending notices"
+          ],
+          "notes": [
+            "Urgent before bulk"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 3,
+          "col": 1,
+          "row": 1,
+          "name": "Workers",
+          "captions": [
+            "Deliver in parallel"
+          ],
+          "notes": [
+            "Retry 5 times",
+            "Backoff doubles"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 4,
+          "col": 2,
+          "row": 1,
+          "name": "Email provider",
+          "captions": [
+            "Sends email"
+          ],
+          "notes": [
+            "Rate limited"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 5,
+          "col": 0,
+          "row": 1,
+          "name": "Push provider",
+          "captions": [
+            "Sends push"
+          ],
+          "notes": [
+            "Device tokens"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 6,
+          "col": 1,
+          "row": 2,
+          "name": "SMS provider",
+          "captions": [
+            "Sends texts"
+          ],
+          "notes": [
+            "Most expensive"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 7,
+          "col": 0,
+          "row": 2,
+          "name": "Dead letter queue",
+          "captions": [
+            "Parks failed sends"
+          ],
+          "notes": [
+            "Reviewed, not retried"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 8,
+          "col": 2,
+          "row": 2,
+          "name": "Preferences",
+          "captions": [
+            "Mutes and quiet hours"
+          ],
+          "notes": [
+            "Checked before queue"
+          ],
+          "state": "focus"
+        }
+      ],
+      "arrows": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "Send notice"
+        },
+        {
+          "from": 1,
+          "to": 8,
+          "label": "Check prefs"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "Enqueue"
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "label": "Pull highest"
+        },
+        {
+          "from": 3,
+          "to": 5,
+          "label": "Push notice",
+          "offset": 0
+        },
+        {
+          "from": 3,
+          "to": 7,
+          "label": "After 5 failures",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

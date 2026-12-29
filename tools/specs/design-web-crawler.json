@@ -1,0 +1,681 @@
+{
+  "lesson": "design-web-crawler",
+  "steps": [
+    {
+      "n": 1,
+      "caption": "A crawler fetches pages; what it stores and how it decides is not chosen yet.",
+      "aria_extra": [
+        "Crawl storage undecided."
+      ],
+      "nodes": [
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Crawler",
+          "captions": [
+            "Fetches pages"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 2,
+          "row": 0,
+          "name": "Website",
+          "captions": [
+            "Serves HTML"
+          ],
+          "state": "focus"
+        }
+      ],
+      "arrows": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "Fetch page"
+        },
+        {
+          "from": 1,
+          "to": 0,
+          "label": "HTML response",
+          "offset": 44
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "caption": "The estimate sets fetch rate, frontier size, and how much HTML is kept.",
+      "aria_extra": [
+        "1 billion pages at 1 KB each."
+      ],
+      "nodes": [
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Crawler",
+          "captions": [
+            "Fetches pages"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 2,
+          "row": 0,
+          "name": "Website",
+          "captions": [
+            "Serves HTML"
+          ],
+          "state": "focus"
+        }
+      ],
+      "arrows": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "Estimate traffic"
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "caption": "A frontier queue holds every URL waiting to be fetched.",
+      "nodes": [
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Crawler",
+          "captions": [
+            "Fetches pages"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 2,
+          "row": 0,
+          "name": "Website",
+          "captions": [
+            "Serves HTML"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 2,
+          "col": 1,
+          "row": 1,
+          "name": "URL frontier",
+          "captions": [
+            "URLs waiting to fetch"
+          ],
+          "notes": [
+            "One queue per domain"
+          ],
+          "state": "new"
+        }
+      ],
+      "arrows": [
+        {
+          "from": 2,
+          "to": 0,
+          "label": "Next URL"
+        },
+        {
+          "from": 0,
+          "to": 2,
+          "label": "Done with it",
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "caption": "A parser pulls new links out of each page and feeds them back to the frontier.",
+      "aria_extra": [
+        "One page yields tens of links."
+      ],
+      "nodes": [
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Crawler",
+          "captions": [
+            "Fetches pages"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 2,
+          "row": 0,
+          "name": "Website",
+          "captions": [
+            "Serves HTML"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 2,
+          "col": 1,
+          "row": 1,
+          "name": "URL frontier",
+          "captions": [
+            "URLs waiting to fetch"
+          ],
+          "notes": [
+            "One queue per domain"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 3,
+          "col": 0,
+          "row": 1,
+          "name": "Parser",
+          "captions": [
+            "Extracts links"
+          ],
+          "notes": [
+            "Skips non-HTML"
+          ],
+          "state": "new"
+        }
+      ],
+      "arrows": [
+        {
+          "from": 0,
+          "to": 3,
+          "label": "HTML page"
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "label": "New links"
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "caption": "A URL set remembers what was already seen so pages are not fetched twice.",
+      "aria_extra": [
+        "Both the URL and the content hash are checked."
+      ],
+      "nodes": [
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Crawler",
+          "captions": [
+            "Fetches pages"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 1,
+          "col": 2,
+          "row": 0,
+          "name": "Website",
+          "captions": [
+            "Serves HTML"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 2,
+          "col": 1,
+          "row": 1,
+          "name": "URL frontier",
+          "captions": [
+            "URLs waiting to fetch"
+          ],
+          "notes": [
+            "One queue per domain"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 3,
+          "col": 0,
+          "row": 1,
+          "name": "Parser",
+          "captions": [
+            "Extracts links"
+          ],
+          "notes": [
+            "Skips non-HTML"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 4,
+          "col": 0,
+          "row": 2,
+          "name": "URL set",
+          "captions": [
+            "Remembers seen URLs"
+          ],
+          "notes": [
+            "Bloom filter + store"
+          ],
+          "state": "new"
+        }
+      ],
+      "arrows": [
+        {
+          "from": 3,
+          "to": 4,
+          "label": "Seen this?"
+        },
+        {
+          "from": 4,
+          "to": 2,
+          "label": "Only new URLs",
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "caption": "robots.txt and per-domain limits decide what may be fetched and how fast.",
+      "aria_extra": [
+        "A domain that asks to wait, waits."
+      ],
+      "nodes": [
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Crawler",
+          "captions": [
+            "Fetches pages"
+          ],
+          "notes": [
+            "One request at a time per domain"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 2,
+          "row": 0,
+          "name": "Website",
+          "captions": [
+            "Serves HTML"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 2,
+          "col": 1,
+          "row": 1,
+          "name": "URL frontier",
+          "captions": [
+            "URLs waiting to fetch"
+          ],
+          "notes": [
+            "Per-domain pacing"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 3,
+          "col": 0,
+          "row": 1,
+          "name": "Parser",
+          "captions": [
+            "Extracts links"
+          ],
+          "notes": [
+            "Skips non-HTML"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 4,
+          "col": 0,
+          "row": 2,
+          "name": "URL set",
+          "captions": [
+            "Remembers seen URLs"
+          ],
+          "notes": [
+            "Bloom filter + store"
+          ],
+          "state": "focus"
+        }
+      ],
+      "arrows": [
+        {
+          "from": 2,
+          "to": 0,
+          "label": "Next URL for domain"
+        },
+        {
+          "from": 0,
+          "to": 1,
+          "label": "Fetch, respect robots"
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "caption": "Fetched pages go to storage; only metadata stays in the database.",
+      "aria_extra": [
+        "Raw HTML in object storage, metadata in SQL."
+      ],
+      "nodes": [
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Crawler",
+          "captions": [
+            "Fetches pages"
+          ],
+          "notes": [
+            "One request at a time per domain"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 2,
+          "row": 0,
+          "name": "Website",
+          "captions": [
+            "Serves HTML"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 2,
+          "col": 1,
+          "row": 1,
+          "name": "URL frontier",
+          "captions": [
+            "URLs waiting to fetch"
+          ],
+          "notes": [
+            "Per-domain pacing"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 3,
+          "col": 0,
+          "row": 1,
+          "name": "Parser",
+          "captions": [
+            "Extracts links"
+          ],
+          "notes": [
+            "Skips non-HTML"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 4,
+          "col": 0,
+          "row": 2,
+          "name": "URL set",
+          "captions": [
+            "Remembers seen URLs"
+          ],
+          "notes": [
+            "Bloom filter + store"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 5,
+          "col": 1,
+          "row": 2,
+          "name": "Page store",
+          "captions": [
+            "Raw HTML and metadata"
+          ],
+          "notes": [
+            "Object store + SQL"
+          ],
+          "state": "new"
+        }
+      ],
+      "arrows": [
+        {
+          "from": 0,
+          "to": 5,
+          "label": "Save raw page"
+        },
+        {
+          "from": 3,
+          "to": 5,
+          "label": "Write metadata",
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "caption": "When the crawl outgrows one machine, fetchers share one frontier.",
+      "aria_extra": [
+        "Scale fetchers without changing the queues."
+      ],
+      "nodes": [
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Crawler",
+          "captions": [
+            "Fetches pages"
+          ],
+          "notes": [
+            "Many fetchers, one frontier"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 2,
+          "row": 0,
+          "name": "Website",
+          "captions": [
+            "Serves HTML"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 2,
+          "col": 1,
+          "row": 1,
+          "name": "URL frontier",
+          "captions": [
+            "URLs waiting to fetch"
+          ],
+          "notes": [
+            "Shared across fetchers"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 3,
+          "col": 0,
+          "row": 1,
+          "name": "Parser",
+          "captions": [
+            "Extracts links"
+          ],
+          "notes": [
+            "Runs with each fetcher"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 4,
+          "col": 0,
+          "row": 2,
+          "name": "URL set",
+          "captions": [
+            "Remembers seen URLs"
+          ],
+          "notes": [
+            "Bloom filter + store"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 5,
+          "col": 1,
+          "row": 2,
+          "name": "Page store",
+          "captions": [
+            "Raw HTML and metadata"
+          ],
+          "notes": [
+            "Object store + SQL"
+          ],
+          "state": "focus"
+        }
+      ],
+      "arrows": [
+        {
+          "from": 2,
+          "to": 0,
+          "label": "Any free fetcher"
+        },
+        {
+          "from": 0,
+          "to": 1,
+          "label": "Fetch page"
+        },
+        {
+          "from": 0,
+          "to": 5,
+          "label": "Save raw page",
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "n": 9,
+      "caption": "The finished design: frontier, fetch, parse, dedup, and store.",
+      "nodes": [
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Crawler",
+          "captions": [
+            "Fetches pages"
+          ],
+          "notes": [
+            "Many fetchers, one frontier"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 2,
+          "row": 0,
+          "name": "Website",
+          "captions": [
+            "Serves HTML"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 2,
+          "col": 1,
+          "row": 1,
+          "name": "URL frontier",
+          "captions": [
+            "URLs waiting to fetch"
+          ],
+          "notes": [
+            "Shared across fetchers"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 3,
+          "col": 0,
+          "row": 1,
+          "name": "Parser",
+          "captions": [
+            "Extracts links"
+          ],
+          "notes": [
+            "Runs with each fetcher"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 4,
+          "col": 0,
+          "row": 2,
+          "name": "URL set",
+          "captions": [
+            "Remembers seen URLs"
+          ],
+          "notes": [
+            "Bloom filter + store"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 5,
+          "col": 1,
+          "row": 2,
+          "name": "Page store",
+          "captions": [
+            "Raw HTML and metadata"
+          ],
+          "notes": [
+            "Object store + SQL"
+          ],
+          "state": "focus"
+        }
+      ],
+      "arrows": [
+        {
+          "from": 2,
+          "to": 0,
+          "label": "Next URL"
+        },
+        {
+          "from": 0,
+          "to": 1,
+          "label": "Fetch page"
+        },
+        {
+          "from": 0,
+          "to": 3,
+          "label": "HTML page",
+          "offset": 0
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "Seen this?"
+        },
+        {
+          "from": 4,
+          "to": 2,
+          "label": "Only new URLs",
+          "offset": 0
+        },
+        {
+          "from": 0,
+          "to": 5,
+          "label": "Save raw page",
+          "offset": 44
+        }
+      ]
+    }
+  ]
+}

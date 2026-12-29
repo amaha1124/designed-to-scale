@@ -1,0 +1,42 @@
+{
+  "title": "Design a Payment System",
+  "summary": "Move money safely: idempotent charges, a double-entry ledger, sagas across services, and daily reconciliation.",
+  "steps": [
+    {
+      "title": "Define the contract",
+      "body": "A shopper pays for an order and gets a receipt or an error.\n\n- A payment is **exactly once**, even when the client retries.\n- Answer in **under 3 seconds**: approved, declined, or retryable.\n- Never lose or invent money: every cent is **traceable**.\n\n**Priority:** Correctness over speed. A wrong charge is worse than a slow one.\n\n> **Assumption.** Card details are handled by the provider; they never touch our storage.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | Estimate next |\n| Retries | Undecided |\n| Records | Undecided |\n| Cross-service work | Undecided |"
+    },
+    {
+      "title": "Estimate the load",
+      "body": "Assume **10 million payments/day** and **7 years of records**.\n\n| Quantity | Estimate |\n| --- | --- |\n| Payment rate | 10M ÷ 86,400 ≈ **116/s**, ×5 peak ≈ **600/s** |\n| Ledger entries | 2 per payment → **232/s** average writes |\n| Records kept | 10M × 365 × 7 ≈ **25 billion payments** |\n| Row size | About 300 B → **7.5 TB** before indexes |\n\nTraffic is modest. **The risk is in correctness, not scale.**\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **600 payments/s peak** |\n| Retries | Undecided |\n| Records | **25 billion rows** |\n| Cross-service work | Undecided |"
+    },
+    {
+      "title": "Remember before you charge",
+      "body": "The client can retry: the network ate the response, not the charge.\n\n- The client sends an **idempotency key** (UUID) with every payment.\n- The checkout stores `key → result` **before** calling the provider.\n- A retry with the same key returns the **stored result**, no second charge.\n\n| Situation | Answer |\n| --- | --- |\n| First request | Charge, then store the result |\n| Retry, result stored | Return the stored result |\n| Retry, charge in flight | Wait for the first attempt |\n\n> **Note.** The key expires after 24 hours; older retries become new payments.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **600 payments/s peak** |\n| Retries | **Idempotency key** |\n| Records | **25 billion rows** |\n| Cross-service work | Undecided |"
+    },
+    {
+      "title": "Charge behind one service",
+      "body": "The payment service owns the provider call. Checkout never talks to providers.\n\n- **One interface:** `charge(amount, card, key)` → `approved | declined | retryable`.\n- Providers are slow: **8-second timeout**, then retry with the same key.\n- A timeout is **unknown**, not failed — the provider may have charged.\n\n| Provider answer | Action |\n| --- | --- |\n| Approved | Store success, finish the order |\n| Declined | Store the decline, tell the shopper |\n| Timeout / 5xx | Query the provider by key before retrying |\n\n> **Assumption.** Every provider supports a status lookup by reference.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **600 payments/s peak** |\n| Retries | **Idempotency key** |\n| Records | **25 billion rows** |\n| Cross-service work | **One payment service** |"
+    },
+    {
+      "title": "Write every cent twice",
+      "body": "The **ledger** is the source of truth: two entries per payment.\n\n- Debit the shopper's payable, credit the merchant's balance.\n- Entries are **append-only**: a mistake is fixed by a reversing pair, never by an edit.\n- After every transaction the ledger **sums to zero**.\n\n| Quantity | Estimate |\n| --- | --- |\n| Entry rate | **232 writes/s** average |\n| Immutability | No UPDATE or DELETE on entries |\n| Query | Balances come from summed entries or a materialized view |\n\n> **Note.** The provider's number and our ledger can disagree. That is what reconciliation is for.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **600 payments/s peak** |\n| Retries | **Idempotency key** |\n| Records | **Double-entry ledger** |\n| Cross-service work | **One payment service** |"
+    },
+    {
+      "title": "Undo across services",
+      "body": "An order spans services: reserve stock, then charge. A **saga** keeps them consistent.\n\n1. Checkout reserves inventory.\n2. On success, the payment service charges.\n3. Charge failed → **release the reservation** (compensating step).\n4. Charge succeeded but order failed → **refund**.\n\n| Choice | Effect |\n| --- | --- |\n| One big transaction | Ties services together; a lock or timeout blocks all |\n| Saga | Each step commits alone; failures run **undo steps** in reverse |\n\n> **Assumption.** Every step has a working undo: release, refund, cancel.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **600 payments/s peak** |\n| Retries | **Idempotency key** |\n| Records | **Double-entry ledger** |\n| Cross-service work | **Saga with undo steps** |"
+    },
+    {
+      "title": "Reconcile every day",
+      "body": "Trust nothing that only exists on one side. Each day:\n\n1. Pull the provider's report of **their** transactions.\n2. Compare it with our ledger, key by key.\n3. Queue every mismatch for a human: charged-not-recorded, recorded-not-charged, amount differs.\n\n| Mismatch | Typical cause |\n| --- | --- |\n| Provider charged, we did not | Timeout after the provider committed |\n| We recorded, provider did not | Provider rolled back after our write |\n| Amount differs | Currency or fee rounding |\n\n> **Note.** Reconciliation finds problems; it does not auto-fix money.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **600 payments/s peak** |\n| Retries | **Idempotency key** |\n| Records | **Ledger + daily reconciliation** |\n| Cross-service work | **Saga with undo steps** |"
+    },
+    {
+      "title": "Survive the double charge",
+      "body": "The worst realistic failure: the same payment charged twice.\n\n1. The client retries with the **same key** after a timeout.\n2. The idempotency store already has the key → **return the first result**.\n3. If the first attempt is still in flight → the retry **waits**, then shares the result.\n4. If a duplicate slipped through → reconciliation finds it and a **refund** follows.\n\n| Signal | Action |\n| --- | --- |\n| Duplicate key with different amount | Reject: that is a client bug or an attack |\n| Provider query disagrees with our record | Queue for reconciliation immediately |\n| Idempotency store down | **Fail closed**: reject new payments, do not guess |\n\n> **Assumption.** Failing closed is acceptable: payments pause, money stays correct.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **600 payments/s peak** |\n| Retries | **Idempotency key, fail closed** |\n| Records | **Ledger + daily reconciliation** |\n| Cross-service work | **Saga with undo steps** |"
+    },
+    {
+      "title": "Close the design",
+      "body": "The finished path:\n\n1. The shopper pays with an idempotency key.\n2. Checkout checks the key; a replay returns the stored result.\n3. The payment service charges the provider behind one interface.\n4. The ledger records debit and credit; the saga releases stock on failure.\n5. Daily reconciliation compares our ledger with the provider's report.\n\n**Tradeoffs this design accepts:**\n\n| Choice | Cost |\n| --- | --- |\n| Fail closed when the store is down | Payments pause during an outage |\n| Saga over one transaction | Undo steps can themselves fail and need retries |\n| Daily reconciliation | Errors exist for up to a day before a human sees them |\n\n**Extend it:** partial captures, multi-currency settlement, or an automated refund pipeline.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **600 payments/s peak** |\n| Retries | **Idempotency key, fail closed** |\n| Records | **Ledger + daily reconciliation** |\n| Cross-service work | **Saga with undo steps** |"
+    }
+  ]
+}

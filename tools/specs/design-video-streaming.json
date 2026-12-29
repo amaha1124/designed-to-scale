@@ -1,0 +1,163 @@
+{
+  "lesson": "design-video-streaming",
+  "steps": [
+    {
+      "n": 1,
+      "caption": "A viewer asks for a video; how it is stored and delivered is not chosen yet.",
+      "aria_extra": ["Delivery path undecided."],
+      "nodes": [
+        {"id": 0, "col": 0, "row": 0, "name": "Viewer", "captions": ["Plays videos"], "state": "focus"},
+        {"id": 1, "col": 1, "row": 0, "name": "Web app", "captions": ["Serves pages and playback"], "state": "focus"}
+      ],
+      "arrows": [
+        {"from": 0, "to": 1, "label": "Request video"},
+        {"from": 1, "to": 0, "label": "Stream video", "offset": 44}
+      ]
+    },
+    {
+      "n": 2,
+      "caption": "The estimate sets upload volume, storage growth, and delivery bandwidth.",
+      "aria_extra": ["50 TB of new video per day."],
+      "nodes": [
+        {"id": 0, "col": 0, "row": 0, "name": "Viewer", "captions": ["Plays videos"], "state": "focus"},
+        {"id": 1, "col": 1, "row": 0, "name": "Web app", "captions": ["Serves pages and playback"], "state": "focus"}
+      ],
+      "arrows": [
+        {"from": 0, "to": 1, "label": "Estimate traffic"}
+      ]
+    },
+    {
+      "n": 3,
+      "caption": "Uploads go straight to storage through a thin service; the API never holds the file.",
+      "nodes": [
+        {"id": 0, "col": 0, "row": 0, "name": "Viewer", "captions": ["Plays videos"], "state": "focus"},
+        {"id": 1, "col": 1, "row": 0, "name": "Web app", "captions": ["Serves pages and playback"], "state": "focus"},
+        {"id": 2, "col": 1, "row": 2, "name": "Creator", "captions": ["Uploads raw video"], "state": "new"},
+        {"id": 3, "col": 2, "row": 2, "name": "Upload service", "captions": ["Accepts and validates"], "notes": ["Never buffers the file"], "state": "new"}
+      ],
+      "arrows": [
+        {"from": 2, "to": 3, "label": "Upload file"},
+        {"from": 3, "to": 1, "label": "Register video"}
+      ]
+    },
+    {
+      "n": 4,
+      "caption": "A queue turns every upload into transcode jobs processed by workers.",
+      "aria_extra": ["One raw file becomes several quality levels."],
+      "nodes": [
+        {"id": 0, "col": 0, "row": 0, "name": "Viewer", "captions": ["Plays videos"], "state": "context"},
+        {"id": 1, "col": 1, "row": 0, "name": "Web app", "captions": ["Serves pages and playback"], "state": "focus"},
+        {"id": 2, "col": 1, "row": 2, "name": "Creator", "captions": ["Uploads raw video"], "state": "context"},
+        {"id": 3, "col": 2, "row": 2, "name": "Upload service", "captions": ["Accepts and validates"], "notes": ["Never buffers the file"], "state": "focus"},
+        {"id": 4, "col": 2, "row": 1, "name": "Transcode queue", "captions": ["Jobs per quality level"], "notes": ["At-least-once"], "state": "new"},
+        {"id": 5, "col": 2, "row": 0, "name": "Workers", "captions": ["Encode quality levels"], "notes": ["Scale with backlog"], "state": "new"}
+      ],
+      "arrows": [
+        {"from": 3, "to": 4, "label": "Enqueue jobs"},
+        {"from": 4, "to": 5, "label": "Pull job"},
+        {"from": 5, "to": 1, "label": "Ready to play"}
+      ]
+    },
+    {
+      "n": 5,
+      "caption": "Object storage holds every file; a CDN serves viewers from a nearby cache.",
+      "nodes": [
+        {"id": 0, "col": 0, "row": 0, "name": "Viewer", "captions": ["Plays videos"], "state": "focus"},
+        {"id": 1, "col": 1, "row": 0, "name": "Web app", "captions": ["Serves pages and playback"], "state": "focus"},
+        {"id": 2, "col": 1, "row": 2, "name": "Creator", "captions": ["Uploads raw video"], "state": "context"},
+        {"id": 3, "col": 2, "row": 2, "name": "Upload service", "captions": ["Accepts and validates"], "notes": ["Never buffers the file"], "state": "context"},
+        {"id": 4, "col": 2, "row": 1, "name": "Transcode queue", "captions": ["Jobs per quality level"], "notes": ["At-least-once"], "state": "context"},
+        {"id": 5, "col": 2, "row": 0, "name": "Workers", "captions": ["Encode quality levels"], "notes": ["Scale with backlog"], "state": "focus"},
+        {"id": 6, "col": 0, "row": 1, "name": "CDN", "captions": ["Caches segments"], "notes": ["Edge points of presence"], "state": "new"},
+        {"id": 7, "col": 1, "row": 1, "name": "Object store", "captions": ["Origin for all files"], "notes": ["Raw and encoded"], "state": "new"}
+      ],
+      "arrows": [
+        {"from": 5, "to": 7, "label": "Write encoded"},
+        {"from": 0, "to": 6, "label": "Play segment"},
+        {"from": 6, "to": 7, "label": "Cache miss fetch", "offset": 0}
+      ]
+    },
+    {
+      "n": 6,
+      "caption": "Each video is cut into short segments offered at several quality levels.",
+      "aria_extra": ["The player switches quality without restarting."],
+      "nodes": [
+        {"id": 0, "col": 0, "row": 0, "name": "Viewer", "captions": ["Plays videos"], "notes": ["Player picks quality"], "state": "focus"},
+        {"id": 1, "col": 1, "row": 0, "name": "Web app", "captions": ["Serves pages and playback"], "state": "context"},
+        {"id": 2, "col": 1, "row": 2, "name": "Creator", "captions": ["Uploads raw video"], "state": "context"},
+        {"id": 3, "col": 2, "row": 2, "name": "Upload service", "captions": ["Accepts and validates"], "notes": ["Never buffers the file"], "state": "context"},
+        {"id": 4, "col": 2, "row": 1, "name": "Transcode queue", "captions": ["Jobs per quality level"], "notes": ["At-least-once"], "state": "context"},
+        {"id": 5, "col": 2, "row": 0, "name": "Workers", "captions": ["Encode quality levels"], "notes": ["240p to 4K"], "state": "focus"},
+        {"id": 6, "col": 0, "row": 1, "name": "CDN", "captions": ["Caches segments"], "notes": ["4 to 10 second segments"], "state": "focus"},
+        {"id": 7, "col": 1, "row": 1, "name": "Object store", "captions": ["Origin for all files"], "notes": ["Raw and encoded"], "state": "focus"}
+      ],
+      "arrows": [
+        {"from": 0, "to": 6, "label": "Fetch next segment"},
+        {"from": 6, "to": 7, "label": "Cache miss fetch", "offset": 0}
+      ]
+    },
+    {
+      "n": 7,
+      "caption": "View counts leave the hot path: batch them and write totals later.",
+      "aria_extra": ["A live counter per video would hotspot."],
+      "nodes": [
+        {"id": 0, "col": 0, "row": 0, "name": "Viewer", "captions": ["Plays videos"], "notes": ["Player picks quality"], "state": "context"},
+        {"id": 1, "col": 1, "row": 0, "name": "Web app", "captions": ["Serves pages and playback"], "state": "focus"},
+        {"id": 2, "col": 1, "row": 2, "name": "Creator", "captions": ["Uploads raw video"], "state": "context"},
+        {"id": 3, "col": 2, "row": 2, "name": "Upload service", "captions": ["Accepts and validates"], "notes": ["Never buffers the file"], "state": "context"},
+        {"id": 4, "col": 2, "row": 1, "name": "Transcode queue", "captions": ["Jobs per quality level"], "notes": ["At-least-once"], "state": "context"},
+        {"id": 5, "col": 2, "row": 0, "name": "Workers", "captions": ["Encode quality levels"], "notes": ["240p to 4K"], "state": "context"},
+        {"id": 6, "col": 0, "row": 1, "name": "CDN", "captions": ["Caches segments"], "notes": ["4 to 10 second segments"], "state": "focus"},
+        {"id": 7, "col": 1, "row": 1, "name": "Object store", "captions": ["Origin for all files"], "notes": ["Raw and encoded"], "state": "context"},
+        {"id": 8, "col": 0, "row": 2, "name": "View counter", "captions": ["Batched totals"], "notes": ["Flush every few seconds"], "state": "new"}
+      ],
+      "arrows": [
+        {"from": 6, "to": 8, "label": "Batch events"},
+        {"from": 8, "to": 1, "label": "Updated total", "offset": 0}
+      ]
+    },
+    {
+      "n": 8,
+      "caption": "When a worker dies or the origin slows, the queue absorbs the backlog.",
+      "aria_extra": ["Workers pull again; no job is lost."],
+      "nodes": [
+        {"id": 0, "col": 0, "row": 0, "name": "Viewer", "captions": ["Plays videos"], "notes": ["Player picks quality"], "state": "focus"},
+        {"id": 1, "col": 1, "row": 0, "name": "Web app", "captions": ["Serves pages and playback"], "state": "focus"},
+        {"id": 2, "col": 1, "row": 2, "name": "Creator", "captions": ["Uploads raw video"], "state": "focus"},
+        {"id": 3, "col": 2, "row": 2, "name": "Upload service", "captions": ["Accepts and validates"], "notes": ["Never buffers the file"], "state": "focus"},
+        {"id": 4, "col": 2, "row": 1, "name": "Transcode queue", "captions": ["Jobs per quality level"], "notes": ["Backlog is safe"], "state": "focus"},
+        {"id": 5, "col": 2, "row": 0, "name": "Workers", "captions": ["Encode quality levels"], "notes": ["Replace dead workers"], "state": "focus"},
+        {"id": 6, "col": 0, "row": 1, "name": "CDN", "captions": ["Caches segments"], "notes": ["4 to 10 second segments"], "state": "focus"},
+        {"id": 7, "col": 1, "row": 1, "name": "Object store", "captions": ["Origin for all files"], "notes": ["Raw and encoded"], "state": "focus"},
+        {"id": 8, "col": 0, "row": 2, "name": "View counter", "captions": ["Batched totals"], "notes": ["Flush every few seconds"], "state": "context"}
+      ],
+      "arrows": [
+        {"from": 4, "to": 5, "label": "Pull again"},
+        {"from": 2, "to": 3, "label": "Upload still accepted"}
+      ]
+    },
+    {
+      "n": 9,
+      "caption": "The finished design: upload async, transcode in the background, serve from the edge.",
+      "nodes": [
+        {"id": 0, "col": 0, "row": 0, "name": "Viewer", "captions": ["Plays videos"], "notes": ["Player picks quality"], "state": "focus"},
+        {"id": 1, "col": 1, "row": 0, "name": "Web app", "captions": ["Serves pages and playback"], "state": "focus"},
+        {"id": 2, "col": 1, "row": 2, "name": "Creator", "captions": ["Uploads raw video"], "state": "focus"},
+        {"id": 3, "col": 2, "row": 2, "name": "Upload service", "captions": ["Accepts and validates"], "notes": ["Never buffers the file"], "state": "focus"},
+        {"id": 4, "col": 2, "row": 1, "name": "Transcode queue", "captions": ["Jobs per quality level"], "notes": ["Backlog is safe"], "state": "focus"},
+        {"id": 5, "col": 2, "row": 0, "name": "Workers", "captions": ["Encode quality levels"], "notes": ["240p to 4K"], "state": "focus"},
+        {"id": 6, "col": 0, "row": 1, "name": "CDN", "captions": ["Caches segments"], "notes": ["4 to 10 second segments"], "state": "focus"},
+        {"id": 7, "col": 1, "row": 1, "name": "Object store", "captions": ["Origin for all files"], "notes": ["Raw and encoded"], "state": "focus"},
+        {"id": 8, "col": 0, "row": 2, "name": "View counter", "captions": ["Batched totals"], "notes": ["Flush every few seconds"], "state": "focus"}
+      ],
+      "arrows": [
+        {"from": 2, "to": 3, "label": "Upload file"},
+        {"from": 3, "to": 4, "label": "Enqueue jobs"},
+        {"from": 4, "to": 5, "label": "Pull job"},
+        {"from": 5, "to": 7, "label": "Write encoded"},
+        {"from": 0, "to": 6, "label": "Play segment"},
+        {"from": 6, "to": 7, "label": "Cache miss fetch", "offset": 0}
+      ]
+    }
+  ]
+}

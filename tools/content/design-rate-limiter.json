@@ -1,0 +1,43 @@
+{
+  "lesson": "design-rate-limiter",
+  "title": "Design a Rate Limiter",
+  "summary": "Protect an API with limits: count the calls, choose the window, and decide what happens when the count store fails.",
+  "steps": [
+    {
+      "title": "Define the contract",
+      "body": "Protect the API from too many calls from one caller.\n\n- Reject a call over the limit with **HTTP 429**.\n- Answer fast: the check adds little delay.\n- Count **per user and per route**.\n\n**Priority:** Protect the service first. Fairness across regions comes later.\n\n> **Assumption.** The caller is identified by an API key. Auth design is out of scope.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | Estimate next |\n| Limit rule | Undecided |\n| Count store | Undecided |\n| Failure mode | Undecided |"
+    },
+    {
+      "title": "Estimate the load",
+      "body": "Assume **10,000 requests/s** at peak and a limit of **100 calls per minute** per user and route.\n\n| Quantity | Estimate |\n| --- | --- |\n| Peak check rate | **10,000 checks/s** |\n| Window | 60 s |\n| Active keys | 10,000/s × 60 s = **600,000 keys** at peak |\n| Count size | About 50 B per key → **30 MB** live |\n\nThe count fits in memory. The design question is **where the count lives** so every instance agrees.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **10,000 checks/s peak** |\n| Limit rule | **100 per minute** |\n| Count store | Undecided |\n| Failure mode | Undecided |"
+    },
+    {
+      "title": "Check before the work",
+      "body": "Put a limiter **in front of** the business logic so rejected calls never reach it.\n\n- Every API instance runs the check.\n- The check is one lookup and one compare: **microseconds**.\n- A reject returns 429 with a `Retry-After` header.\n\n> **Problem.** Each instance counts on its own. With 10 instances, a user gets **10 × the limit**. Counts also reset on restart.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **10,000 checks/s peak** |\n| Limit rule | **100 per minute** |\n| Count store | **In process** |\n| Failure mode | Restart loses counts |"
+    },
+    {
+      "title": "Share one count",
+      "body": "Move the count to a **shared store** so all instances read the same number.\n\n- `INCR` the key and `EXPIRE` it in one atomic step.\n- Redis answers in **under a millisecond** on the same network.\n- The TTL clears old keys; no cleanup job is needed.\n\n| Quantity | Estimate |\n| --- | --- |\n| Store ops | 10,000 INCR + 10,000 EXPIRE/s → batch with pipeline |\n| Memory | **30 MB** plus overhead |\n| Added latency | About **1 ms** per check |\n\n> **Note.** One round trip per check is the cost of an exact shared count.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **10,000 checks/s peak** |\n| Limit rule | **100 per minute** |\n| Count store | **Shared, atomic** |\n| Failure mode | Store down blocks the check |"
+    },
+    {
+      "title": "Choose the window",
+      "body": "The window shape decides how strict the limit is.\n\n| Algorithm | Cost | Weakness |\n| --- | --- | --- |\n| Fixed window | One counter | **Burst across the boundary: 2× the limit** |\n| Sliding window log | One entry per call | Memory grows with traffic |\n| Sliding window counter | Two counters | Approximate, but cheap |\n\nA fixed window is one key with a TTL at the window edge. A caller can send 100 calls at the end of a window and 100 more at the start of the next: **200 calls in one minute**.\n\n> **Assumption.** For this design, a small burst at the boundary is acceptable.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **10,000 checks/s peak** |\n| Limit rule | **100 per minute, fixed window** |\n| Count store | **Shared, atomic** |\n| Failure mode | Boundary burst allowed |"
+    },
+    {
+      "title": "Smooth bursts with tokens",
+      "body": "A **token bucket** fixes the boundary burst.\n\n- The bucket holds up to **B tokens** (the burst size).\n- Tokens refill at a **steady rate**, for example 100 per minute.\n- Each call takes one token. No token means reject.\n\nThe store keeps two values per key: `tokens left` and `last refill time`. Refill is computed on read, so no background job runs.\n\n| Parameter | Value |\n| --- | --- |\n| Refill rate | 100 tokens/minute |\n| Burst size | 100 tokens |\n| Cost per call | One read, maybe one write |\n\n> **Note.** The burst is now bounded by the bucket size, not by window edges.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **10,000 checks/s peak** |\n| Limit rule | **100 per minute, token bucket** |\n| Count store | **Shared, atomic** |\n| Failure mode | Boundary burst allowed |"
+    },
+    {
+      "title": "Survive a slow store",
+      "body": "The count store can be slow or down. Decide the answer **before** it happens.\n\n| Choice | Effect |\n| --- | --- |\n| **Fail open** | Store down → allow all calls. Service stays up, limit is lost. |\n| **Fail closed** | Store down → reject all calls. Limit holds, service stops. |\n| **Serve stale** | Keep the last known count in local memory for a short time. |\n\n- Put a **timeout** on the store call: 10 ms is enough.\n- Fail open fits most APIs: an overload still hits the normal backpressure (load shedding, autoscaling).\n- Fail closed fits payment and abuse-sensitive routes.\n\n> **Assumption.** This design fails open, with an alert when the store is unavailable.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **10,000 checks/s peak** |\n| Limit rule | **100 per minute, token bucket** |\n| Count store | **Shared with 10 ms timeout** |\n| Failure mode | **Fail open + alert** |"
+    },
+    {
+      "title": "Watch the hot keys",
+      "body": "The key is `user + route`. One popular user or one popular route becomes a **hot key**: all traffic hits one entry.\n\n- **Spread it:** add a random shard suffix and sum the shards at read time.\n- **Or accept it:** one hot key at a few thousand ops/s is fine for Redis.\n\nSend every outcome to **metrics**: rejection rate per route tells you the limit is wrong or an attacker is probing.\n\n| Signal | Action |\n| --- | --- |\n| Rejections spike on one route | Review the limit or block the caller |\n| Check latency rises | Store is saturated; scale or shard |\n| Count store down | Fail-open path is active; page on-call |\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **10,000 checks/s peak** |\n| Limit rule | **100 per minute, token bucket** |\n| Count store | **Shared, sharded on hot keys** |\n| Failure mode | **Fail open + metrics** |"
+    },
+    {
+      "title": "Close the design",
+      "body": "The finished path:\n\n1. The client sends a request.\n2. The limiter reads the token bucket from the shared store.\n3. Tokens left → forward to the API. No token → **429** with `Retry-After`.\n4. Every outcome goes to metrics.\n\n**Tradeoffs this design accepts:**\n\n| Choice | Cost |\n| --- | --- |\n| Token bucket over fixed window | Two values per key instead of one |\n| Shared store over local counts | About 1 ms per check |\n| Fail open when the store is down | Limits are lost during the outage |\n\n**Extend it:** add per-IP limits, a global limit across regions, or a second bucket for burst allowance.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **10,000 checks/s peak** |\n| Limit rule | **100 per minute, token bucket** |\n| Count store | **Shared, sharded on hot keys** |\n| Failure mode | **Fail open + metrics** |"
+    }
+  ]
+}

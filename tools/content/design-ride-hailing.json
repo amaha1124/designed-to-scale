@@ -1,0 +1,42 @@
+{
+  "title": "Design a Ride Hailing Service",
+  "summary": "Match riders with nearby drivers: stream positions, index them by area, and price the trip.",
+  "steps": [
+    {
+      "title": "Define the contract",
+      "body": "A rider requests a ride and gets an offer or a wait message.\n\n- Accept a request with pickup location and time.\n- Answer within **5 seconds**: a driver offer or \"no cars nearby\".\n- A driver can be on **one trip at a time**.\n\n**Priority:** A fast, honest offer beats a perfect match.\n\n> **Assumption.** Payment happens after the trip. This design covers matching only.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | Estimate next |\n| Driver location | Undecided |\n| Matching | Undecided |\n| Pricing | Undecided |"
+    },
+    {
+      "title": "Estimate the load",
+      "body": "Assume **1 million ride requests/day** and **500,000 drivers online** at peak.\n\n| Quantity | Estimate |\n| --- | --- |\n| Ride requests | 1M ÷ 86,400 ≈ **12/s**, ×5 peak ≈ **60/s** |\n| Driver positions | 500,000 ÷ 4 s = **125,000/s** |\n| Position size | About 50 B → **6 MB/s** of position data |\n| Index size | 500,000 drivers × 100 B = **50 MB** live |\n\nPositions dominate: **2,000× the ride traffic**. They must not share the path with ride requests.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **60 ride requests/s peak** |\n| Driver location | **125,000 positions/s** |\n| Matching | Undecided |\n| Pricing | Undecided |"
+    },
+    {
+      "title": "Own the ride with a trip service",
+      "body": "Give each ride a **trip** with an explicit state machine:\n\n`requested → matching → offered → accepted → in_progress → completed`\n\n- The trip service is the only writer of trip state.\n- The API stays thin: authenticate, validate, forward.\n- Retries with the same request ID return the same trip.\n\n> **Note.** One writer per trip removes races between accept and cancel.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **60 ride requests/s peak** |\n| Driver location | **125,000 positions/s** |\n| Matching | **Trip state machine** |\n| Pricing | Undecided |"
+    },
+    {
+      "title": "Stream driver positions",
+      "body": "The driver app sends position every **4 seconds** into an append-only **stream** (Kafka).\n\n- Partition by **driver ID**: one driver's history stays in order.\n- Consumers: geo index, matching, trip tracking.\n- Keep **24 hours** of raw positions for rebuilds.\n\n| Quantity | Estimate |\n| --- | --- |\n| Stream rate | **125,000 messages/s** |\n| Retention | 125,000 × 86,400 × 24 × 50 B ≈ **13 TB** |\n| Partitions | 125,000 ÷ 10,000 per partition ≈ **16 partitions** |\n\n> **Assumption.** A position older than 30 seconds is stale and not matchable.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **60 ride requests/s peak** |\n| Driver location | **Stream, 125,000/s** |\n| Matching | **Trip state machine** |\n| Pricing | Undecided |"
+    },
+    {
+      "title": "Index drivers by area",
+      "body": "A rider asks for cars **near a point**. Scanning 500,000 drivers per request is too slow.\n\n- Split the map into cells with **geohash** or **H3**.\n- Store each driver in its current cell; update on every position.\n- A search reads the target cell **plus its neighbors** (9 cells typical).\n\n| Quantity | Estimate |\n| --- | --- |\n| Cells with drivers | About **50,000** at city scale |\n| Drivers per busy cell | Tens to hundreds |\n| Search cost | **9 cell reads** instead of 500,000 rows |\n\n> **Note.** The index is a cache of the stream. It can always be rebuilt.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **60 ride requests/s peak** |\n| Driver location | **Stream + geo index** |\n| Matching | **Trip state machine** |\n| Pricing | Undecided |"
+    },
+    {
+      "title": "Match and offer",
+      "body": "Matching runs inside the trip service:\n\n1. Read the nearby cells for the pickup point.\n2. Drop **stale** positions (older than 30 s) and drivers already on a trip.\n3. **Rank** by pickup ETA, then driver rating.\n4. Offer the top driver; wait up to 15 seconds for accept.\n5. No accept → offer the next driver.\n\n- Expand the search ring only when the first pass finds nobody.\n- Never hold a rider longer than **5 seconds** before answering.\n\n> **Assumption.** One offer at a time; a rejected offer frees the driver immediately.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **60 ride requests/s peak** |\n| Driver location | **Stream + geo index** |\n| Matching | **Rank by ETA, ring search** |\n| Pricing | Undecided |"
+    },
+    {
+      "title": "Price the trip",
+      "body": "Pricing turns the route estimate into a fare:\n\n- Base fare + distance + time, computed before the offer.\n- **Surge**: when open requests exceed available drivers **in a cell**, multiply the fare.\n- Show the rider the price before they accept.\n\n| Signal | Action |\n| --- | --- |\n| Drivers available ≥ requests | Normal price |\n| Requests > drivers in cell | Surge multiplier rises |\n| Surge above rider's cap | Show \"prices are high\" instead of a ride |\n\n> **Note.** Surge is per cell, not per city: one busy airport should not double the whole map.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **60 ride requests/s peak** |\n| Driver location | **Stream + geo index** |\n| Matching | **Rank by ETA, ring search** |\n| Pricing | **Fare + per-cell surge** |"
+    },
+    {
+      "title": "Recover from a failed index",
+      "body": "The geo index is a **cache**. When it or a whole region fails:\n\n1. Matching falls back to **scanning the raw stream** for the area — slower, but correct.\n2. A rebuild consumer **restores cells** from the 24-hour log.\n3. Ride requests in the dead region **queue** rather than fail; the rider sees a wait, not an error.\n\n| Failure | Response |\n| --- | --- |\n| One index node down | Rebuild from stream, route reads to replicas |\n| Whole region down | Queue requests, shift drivers to nearby cells |\n| Stale positions | Exclude from matching, keep for tracking |\n\n> **Assumption.** Matching degrades to seconds, not minutes; riders wait rather than error.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **60 ride requests/s peak** |\n| Driver location | **Stream + rebuildable index** |\n| Matching | **Rank by ETA, ring search** |\n| Pricing | **Fare + per-cell surge** |"
+    },
+    {
+      "title": "Close the design",
+      "body": "The finished path:\n\n1. The rider requests a ride; the API creates a trip.\n2. The driver app streams position every 4 seconds into Kafka.\n3. The geo index updates cells from the stream.\n4. Matching reads nearby cells, ranks by ETA, offers the ride.\n5. Pricing quotes fare plus per-cell surge before the offer.\n6. On index failure, matching rebuilds or scans the stream.\n\n**Tradeoffs this design accepts:**\n\n| Choice | Cost |\n| --- | --- |\n| Positions on a separate stream | Two systems to operate, but ride requests stay fast |\n| Geo index as a cache | Rebuild time after failure |\n| Per-cell surge | More pricing logic, fairer to riders |\n\n**Extend it:** pool matching across regions, add shared rides, or predict demand from history.\n\n### Example state\n\n| Item | State |\n| --- | --- |\n| Traffic | **60 ride requests/s peak** |\n| Driver location | **Stream + rebuildable index** |\n| Matching | **Rank by ETA, ring search** |\n| Pricing | **Fare + per-cell surge** |"
+    }
+  ]
+}
