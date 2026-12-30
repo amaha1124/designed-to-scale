@@ -118,11 +118,15 @@ function decorateStage(svg) {
     const pat = document.createElementNS(SVG_NS, "pattern");
     pat.setAttribute("id", "sdt-iso-grid");
     pat.setAttribute("patternUnits", "userSpaceOnUse");
-    pat.setAttribute("width", "28"); pat.setAttribute("height", "28");
+    pat.setAttribute("width", "56"); pat.setAttribute("height", "28");
+    pat.setAttribute("patternTransform", "skewX(-30)");
     const p1 = document.createElementNS(SVG_NS, "path");
-    p1.setAttribute("d", "M 28 0 L 0 0 0 28"); p1.setAttribute("fill","none");
-    p1.setAttribute("stroke","rgba(120,108,90,0.13)"); p1.setAttribute("stroke-width","0.8");
-    pat.appendChild(p1); defs.appendChild(pat);
+    p1.setAttribute("d", "M 56 0 L 0 0 0 28"); p1.setAttribute("fill","none");
+    p1.setAttribute("stroke","rgba(120,108,90,0.16)"); p1.setAttribute("stroke-width","0.8");
+    const p2 = document.createElementNS(SVG_NS, "path");
+    p2.setAttribute("d", "M 28 0 L 28 28"); p2.setAttribute("fill","none");
+    p2.setAttribute("stroke","rgba(120,108,90,0.08)"); p2.setAttribute("stroke-width","0.6");
+    pat.appendChild(p1); pat.appendChild(p2); defs.appendChild(pat);
   }
   if (!svg.querySelector(".sdt-floor")) {
     const vb = (svg.getAttribute("viewBox")||"0 0 1024 600").split(/[\s,]+/).map(Number);
