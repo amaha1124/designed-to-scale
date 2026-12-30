@@ -302,25 +302,8 @@ def resolve_arrow(arrow, infos):
 
 
 def label_svg(label, start, end) -> str:
-    if not label:
-        return ""
-    tw = round(len(label) * 7.8, 1)
-    rw = round(tw + 12.6, 1)
-    rh = 22
-    mx, my = (start[0] + end[0]) / 2, (start[1] + end[1]) / 2
-    # sit the pill just above/beside the line, perpendicular to it
-    dx, dy = end[0] - start[0], end[1] - start[1]
-    L = math.hypot(dx, dy) or 1
-    nx, ny = -dy / L, dx / L
-    if ny > 0:  # prefer offsetting upward / leftward
-        nx, ny = -nx, -ny
-    dist = rh / 2 + 2 if abs(dy) < abs(dx) else rw / 2 + 6
-    lx, ly = mx + nx * dist, my + ny * dist
-    rx, ry = lx - rw / 2, ly - rh / 2
-    return (f'<g class="arrow-label"><rect x="{rx:.1f}" y="{ry:.1f}" width="{rw}" '
-            f'height="{rh}" rx="4"/><text x="{lx:.1f}" y="{ly + 5.5:.1f}" '
-            f'text-anchor="middle" textLength="{tw}" lengthAdjust="spacingAndGlyphs">'
-            f'{esc(label)}</text></g>')
+    # Labels removed by request: keep arrows and packet motion, no text pills.
+    return ""
 
 
 # ------------------------------------------------------------ aria labels
