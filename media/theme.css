@@ -681,7 +681,7 @@ progress {
 #lesson-view > .lesson-footer { order: 4; }
 #lesson-view > .steps:not(.steps--timeline) { order: 1; }
 
-/* ——— inlined diagram stage: 3D box enter + travelling packets ——— */
+/* ——— inlined diagram stage: 3D box + travelling packets ——— */
 .sdt-stage {
   display: block;
   position: relative;
@@ -694,57 +694,46 @@ progress {
   height: auto;
   max-height: clamp(16rem, 64dvh, 48rem);
   overflow: visible;
+  /* preserve-3d so nested transforms interact correctly */
+  transform-style: preserve-3d;
+  perspective: 800px;
 }
 
-/* subtle resting depth on cards */
-.sdt-stage .board-node .node-paper {
-  filter: drop-shadow(2px 3px 0.5px rgb(29 27 24 / 0.14));
+/* subtle resting depth on nodes – makes flat rects feel slightly 3D */
+.sdt-stage .board-node {
+  /* the generator adds transform="translate(x y)"; CSS transform blends with it */
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+  /* small rotateX + drop-shadow gives the illusion of height/edge */
+  filter: drop-shadow(2px 4px 6px rgb(29 27 24 / 0.15));
+  /* a faint linear‑gradient “top” highlight mimics light falling on an edge */
+  background: linear-gradient(180deg, transparent 40%, rgba(255,255,255,0.03) 50%);
+  transition: filter 0.2s ease, background 0.2s ease;
+}
+.sdt-stage .board-node.is-enter {
+  filter: drop-shadow(2px 6px 10px rgb(29 27 24 / 0.25));
+  background: linear-gradient(180deg, transparent 30%, rgba(255,255,255,0.08) 50%);
+}
+.sdt-stage .board-node.is-hit {
+  filter: drop-shadow(2px 4px 8px rgb(127 194 120 / 0.4));
+  background: linear-gradient(180deg, transparent 30%, rgba(232 239 217, 0.3) 50%);
 }
 
-/* 3D pop-in when a step’s boxes appear */
-@media (prefers-reduced-motion: no-preference) {
-  .sdt-stage .board-node {
-    transform-box: fill-box;
-    transform-origin: 50% 80%;
-    animation: sdt-node-in 0.55s cubic-bezier(0.22, 0.9, 0.28, 1) both;
-    animation-delay: calc(var(--sdt-i, 0) * 80ms);
-  }
-  .sdt-stage .board-node.is-enter {
-    animation: sdt-node-in 0.55s cubic-bezier(0.22, 0.9, 0.28, 1) both;
-    animation-delay: calc(var(--sdt-i, 0) * 80ms);
-  }
+/* ——— font: JetBrains Mono overrides the SVG’s internal style ——— */
+.sdt-stage text,
+.sdt-stage .node-name,
+.sdt-stage .node-caption,
+.sdt-stage .node-note {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  fill: currentColor;
 }
-@keyframes sdt-node-in {
-  0% {
-    opacity: 0;
-    transform: perspective(720px) translateY(20px) rotateX(18deg) scale(0.9);
-  }
-  60% {
-    opacity: 1;
-    transform: perspective(720px) translateY(-3px) rotateX(-5deg) scale(1.03);
-  }
-  100% {
-    opacity: 1;
-    transform: perspective(720px) translateY(0) rotateX(0deg) scale(1);
-  }
+.sdt-stage .node-paper {
+  /* keep the SVG’s fill but respect our palette via currentColor inheritance */
+  fill: var(--paper, #f4ebe0);
 }
-
-/* flash when a packet reaches a box */
-@media (prefers-reduced-motion: no-preference) {
-  .sdt-stage .board-node.is-hit {
-    animation: sdt-node-hit 0.5s ease;
-  }
-}
-@keyframes sdt-node-hit {
-  0%, 100% { transform: scale(1); }
-  35% { transform: scale(1.045); }
-}
-.sdt-stage .board-node.is-hit .node-paper {
-  fill: #e8efd9;
-}
-.sdt-stage .board-node.is-hit .node-stroke {
-  stroke: #3d6b2e;
-  stroke-width: 2.2;
+.sdt-stage .node-stroke {
+  stroke: var(--line, #ddd3c5);
+  stroke-width: 1.4;
 }
 
 /* packet layer sits above arrows/nodes */
