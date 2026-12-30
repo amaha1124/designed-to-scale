@@ -4,155 +4,878 @@
     {
       "n": 1,
       "caption": "A shopper pays; how the money moves is not chosen yet.",
-      "aria_extra": ["Payment path undecided."],
+      "aria_extra": [
+        "Payment path undecided."
+      ],
       "nodes": [
-        {"id": 0, "col": 0, "row": 0, "name": "Shopper", "captions": ["Pays for an order"], "state": "focus"},
-        {"id": 1, "col": 2, "row": 0, "name": "Checkout", "captions": ["Takes the payment"], "state": "focus"}
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Shopper",
+          "captions": [
+            "Pays for an order"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 2,
+          "row": 0,
+          "name": "Checkout",
+          "captions": [
+            "Takes the payment"
+          ],
+          "state": "focus"
+        }
       ],
       "arrows": [
-        {"from": 0, "to": 1, "label": "Pay $50"},
-        {"from": 1, "to": 0, "label": "Receipt or error", "offset": 44}
+        {
+          "from": 0,
+          "to": 1,
+          "label": "Pay $50"
+        },
+        {
+          "from": 1,
+          "to": 0,
+          "label": "Receipt or error",
+          "offset": 44
+        }
       ]
     },
     {
       "n": 2,
       "caption": "The estimate sets how often money moves and how long records must live.",
-      "aria_extra": ["Records are kept for seven years."],
+      "aria_extra": [
+        "Records are kept for seven years."
+      ],
       "nodes": [
-        {"id": 0, "col": 0, "row": 0, "name": "Shopper", "captions": ["Pays for an order"], "state": "focus"},
-        {"id": 1, "col": 2, "row": 0, "name": "Checkout", "captions": ["Takes the payment"], "state": "focus"}
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Shopper",
+          "captions": [
+            "Pays for an order"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 2,
+          "row": 0,
+          "name": "Checkout",
+          "captions": [
+            "Takes the payment"
+          ],
+          "state": "focus"
+        }
       ],
       "arrows": [
-        {"from": 0, "to": 1, "label": "Estimate traffic"}
+        {
+          "from": 0,
+          "to": 1,
+          "label": "Estimate traffic"
+        }
       ]
     },
     {
       "n": 3,
       "caption": "A retry must not charge twice: remember the request before doing the work.",
       "nodes": [
-        {"id": 0, "col": 0, "row": 0, "name": "Shopper", "captions": ["Pays for an order"], "state": "focus"},
-        {"id": 1, "col": 1, "row": 0, "name": "Checkout", "captions": ["Takes the payment"], "state": "focus"},
-        {"id": 2, "col": 2, "row": 0, "name": "Idempotency store", "captions": ["Remembers each request"], "notes": ["Same key → same result"], "state": "new"}
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Shopper",
+          "captions": [
+            "Pays for an order"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 1,
+          "row": 0,
+          "name": "Checkout",
+          "captions": [
+            "Takes the payment"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 2,
+          "col": 2,
+          "row": 0,
+          "name": "Idempotency store",
+          "captions": [
+            "Remembers each request"
+          ],
+          "notes": [
+            "Same key → same result"
+          ],
+          "state": "new"
+        }
       ],
       "arrows": [
-        {"from": 0, "to": 1, "label": "Pay with key"},
-        {"from": 1, "to": 2, "label": "Check key"},
-        {"from": 2, "to": 1, "label": "Seen before?", "offset": 0}
+        {
+          "from": 0,
+          "to": 1,
+          "label": "Pay with key"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "Check key"
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "label": "Seen before?",
+          "offset": 0
+        }
       ]
     },
     {
       "n": 4,
       "caption": "A payment service charges the external provider behind one interface.",
-      "aria_extra": ["The provider is slow and can time out."],
+      "aria_extra": [
+        "The provider is slow and can time out."
+      ],
       "nodes": [
-        {"id": 0, "col": 0, "row": 0, "name": "Shopper", "captions": ["Pays for an order"], "state": "context"},
-        {"id": 1, "col": 1, "row": 0, "name": "Checkout", "captions": ["Takes the payment"], "state": "focus"},
-        {"id": 2, "col": 2, "row": 0, "name": "Idempotency store", "captions": ["Remembers each request"], "notes": ["Same key → same result"], "state": "focus"},
-        {"id": 3, "col": 1, "row": 1, "name": "Payment service", "captions": ["Charges the provider"], "notes": ["One interface, many providers"], "state": "new"},
-        {"id": 4, "col": 2, "row": 1, "name": "Provider", "captions": ["Moves the money"], "notes": ["External, can time out"], "state": "new"}
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Shopper",
+          "captions": [
+            "Pays for an order"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 1,
+          "col": 1,
+          "row": 0,
+          "name": "Checkout",
+          "captions": [
+            "Takes the payment"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 2,
+          "col": 2,
+          "row": 0,
+          "name": "Idempotency store",
+          "captions": [
+            "Remembers each request"
+          ],
+          "notes": [
+            "Same key → same result"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 3,
+          "col": 1,
+          "row": 1,
+          "name": "Payment service",
+          "captions": [
+            "Charges the provider"
+          ],
+          "notes": [
+            "One interface, many providers"
+          ],
+          "state": "new"
+        },
+        {
+          "id": 4,
+          "col": 2,
+          "row": 1,
+          "name": "Provider",
+          "captions": [
+            "Moves the money"
+          ],
+          "notes": [
+            "External, can time out"
+          ],
+          "state": "new"
+        }
       ],
       "arrows": [
-        {"from": 1, "to": 3, "label": "Charge $50"},
-        {"from": 3, "to": 4, "label": "Authorize"},
-        {"from": 4, "to": 3, "label": "Approved or failed", "offset": 0}
+        {
+          "from": 1,
+          "to": 3,
+          "label": "Charge $50"
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "Authorize"
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "label": "Approved or failed",
+          "offset": 0
+        }
       ]
     },
     {
       "n": 5,
       "caption": "Every cent is written twice: one entry to debit, one to credit.",
-      "aria_extra": ["The ledger must sum to zero after every transaction."],
+      "aria_extra": [
+        "The ledger must sum to zero after every transaction."
+      ],
       "nodes": [
-        {"id": 0, "col": 0, "row": 0, "name": "Shopper", "captions": ["Pays for an order"], "state": "context"},
-        {"id": 1, "col": 1, "row": 0, "name": "Checkout", "captions": ["Takes the payment"], "state": "context"},
-        {"id": 2, "col": 2, "row": 0, "name": "Idempotency store", "captions": ["Remembers each request"], "notes": ["Same key → same result"], "state": "context"},
-        {"id": 3, "col": 1, "row": 1, "name": "Payment service", "captions": ["Charges the provider"], "notes": ["One interface, many providers"], "state": "focus"},
-        {"id": 4, "col": 2, "row": 1, "name": "Provider", "captions": ["Moves the money"], "notes": ["External, can time out"], "state": "focus"},
-        {"id": 5, "col": 0, "row": 1, "name": "Ledger", "captions": ["Two entries per payment"], "notes": ["Debit and credit"], "state": "new"}
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Shopper",
+          "captions": [
+            "Pays for an order"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 1,
+          "col": 1,
+          "row": 0,
+          "name": "Checkout",
+          "captions": [
+            "Takes the payment"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 2,
+          "col": 2,
+          "row": 0,
+          "name": "Idempotency store",
+          "captions": [
+            "Remembers each request"
+          ],
+          "notes": [
+            "Same key → same result"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 3,
+          "col": 1,
+          "row": 1,
+          "name": "Payment service",
+          "captions": [
+            "Charges the provider"
+          ],
+          "notes": [
+            "One interface, many providers"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 4,
+          "col": 2,
+          "row": 1,
+          "name": "Provider",
+          "captions": [
+            "Moves the money"
+          ],
+          "notes": [
+            "External, can time out"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 5,
+          "col": 0,
+          "row": 1,
+          "name": "Ledger",
+          "captions": [
+            "Two entries per payment"
+          ],
+          "notes": [
+            "Debit and credit"
+          ],
+          "state": "new"
+        }
       ],
       "arrows": [
-        {"from": 3, "to": 5, "label": "Write both entries"},
-        {"from": 5, "to": 3, "label": "Committed", "offset": 0}
+        {
+          "from": 0,
+          "to": 1,
+          "label": "Pay"
+        },
+        {
+          "from": 1,
+          "to": 3,
+          "label": "Create intent"
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "Charge request"
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "label": "Result",
+          "offset": 30
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "label": "Store state"
+        }
       ]
     },
     {
       "n": 6,
       "caption": "Reserve the stock and take the money as one unit of work, or undo both.",
-      "aria_extra": ["A saga undoes the steps that already ran."],
+      "aria_extra": [
+        "A saga undoes the steps that already ran."
+      ],
       "nodes": [
-        {"id": 0, "col": 0, "row": 0, "name": "Shopper", "captions": ["Pays for an order"], "state": "focus"},
-        {"id": 1, "col": 1, "row": 0, "name": "Checkout", "captions": ["Takes the payment"], "state": "focus"},
-        {"id": 2, "col": 2, "row": 0, "name": "Idempotency store", "captions": ["Remembers each request"], "notes": ["Same key → same result"], "state": "context"},
-        {"id": 3, "col": 1, "row": 1, "name": "Payment service", "captions": ["Charges the provider"], "notes": ["One interface, many providers"], "state": "focus"},
-        {"id": 4, "col": 2, "row": 1, "name": "Provider", "captions": ["Moves the money"], "notes": ["External, can time out"], "state": "focus"},
-        {"id": 5, "col": 0, "row": 1, "name": "Ledger", "captions": ["Two entries per payment"], "notes": ["Debit and credit"], "state": "focus"},
-        {"id": 6, "col": 0, "row": 2, "name": "Inventory", "captions": ["Reserves the stock"], "notes": ["Release on failure"], "state": "new"}
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Shopper",
+          "captions": [
+            "Pays for an order"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 1,
+          "row": 0,
+          "name": "Checkout",
+          "captions": [
+            "Takes the payment"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 2,
+          "col": 2,
+          "row": 0,
+          "name": "Idempotency store",
+          "captions": [
+            "Remembers each request"
+          ],
+          "notes": [
+            "Same key → same result"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 3,
+          "col": 1,
+          "row": 1,
+          "name": "Payment service",
+          "captions": [
+            "Charges the provider"
+          ],
+          "notes": [
+            "One interface, many providers"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 4,
+          "col": 2,
+          "row": 1,
+          "name": "Provider",
+          "captions": [
+            "Moves the money"
+          ],
+          "notes": [
+            "External, can time out"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 5,
+          "col": 0,
+          "row": 1,
+          "name": "Ledger",
+          "captions": [
+            "Two entries per payment"
+          ],
+          "notes": [
+            "Debit and credit"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 6,
+          "col": 0,
+          "row": 2,
+          "name": "Inventory",
+          "captions": [
+            "Reserves the stock"
+          ],
+          "notes": [
+            "Release on failure"
+          ],
+          "state": "new"
+        }
       ],
       "arrows": [
-        {"from": 1, "to": 6, "label": "Reserve stock"},
-        {"from": 6, "to": 3, "label": "Reserved → charge", "offset": 0},
-        {"from": 3, "to": 6, "label": "Charge failed → release", "offset": 44}
+        {
+          "from": 0,
+          "to": 1,
+          "label": "Pay"
+        },
+        {
+          "from": 1,
+          "to": 3,
+          "label": "Idempotent create"
+        },
+        {
+          "from": 3,
+          "to": 5,
+          "label": "Check key"
+        },
+        {
+          "from": 5,
+          "to": 3,
+          "label": "New/seen",
+          "offset": 30
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "Charge once"
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "label": "Store result"
+        }
       ]
     },
     {
       "n": 7,
       "caption": "A daily reconciliation compares our records with the provider's.",
-      "aria_extra": ["Mismatches are queued for review, not auto-fixed."],
+      "aria_extra": [
+        "Mismatches are queued for review, not auto-fixed."
+      ],
       "nodes": [
-        {"id": 0, "col": 0, "row": 0, "name": "Shopper", "captions": ["Pays for an order"], "state": "context"},
-        {"id": 1, "col": 1, "row": 0, "name": "Checkout", "captions": ["Takes the payment"], "state": "context"},
-        {"id": 2, "col": 2, "row": 0, "name": "Idempotency store", "captions": ["Remembers each request"], "notes": ["Same key → same result"], "state": "context"},
-        {"id": 3, "col": 1, "row": 1, "name": "Payment service", "captions": ["Charges the provider"], "notes": ["One interface, many providers"], "state": "focus"},
-        {"id": 4, "col": 2, "row": 1, "name": "Provider", "captions": ["Moves the money"], "notes": ["Sends a daily report"], "state": "focus"},
-        {"id": 5, "col": 0, "row": 1, "name": "Ledger", "captions": ["Two entries per payment"], "notes": ["Debit and credit"], "state": "focus"},
-        {"id": 6, "col": 0, "row": 2, "name": "Inventory", "captions": ["Reserves the stock"], "notes": ["Release on failure"], "state": "context"},
-        {"id": 7, "col": 1, "row": 2, "name": "Reconciliation", "captions": ["Compares both sides"], "notes": ["Flags every mismatch"], "state": "new"}
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Shopper",
+          "captions": [
+            "Pays for an order"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 1,
+          "col": 1,
+          "row": 0,
+          "name": "Checkout",
+          "captions": [
+            "Takes the payment"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 2,
+          "col": 2,
+          "row": 0,
+          "name": "Idempotency store",
+          "captions": [
+            "Remembers each request"
+          ],
+          "notes": [
+            "Same key → same result"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 3,
+          "col": 1,
+          "row": 1,
+          "name": "Payment service",
+          "captions": [
+            "Charges the provider"
+          ],
+          "notes": [
+            "One interface, many providers"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 4,
+          "col": 2,
+          "row": 1,
+          "name": "Provider",
+          "captions": [
+            "Moves the money"
+          ],
+          "notes": [
+            "Sends a daily report"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 5,
+          "col": 0,
+          "row": 1,
+          "name": "Ledger",
+          "captions": [
+            "Two entries per payment"
+          ],
+          "notes": [
+            "Debit and credit"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 6,
+          "col": 0,
+          "row": 2,
+          "name": "Inventory",
+          "captions": [
+            "Reserves the stock"
+          ],
+          "notes": [
+            "Release on failure"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 7,
+          "col": 1,
+          "row": 2,
+          "name": "Reconciliation",
+          "captions": [
+            "Compares both sides"
+          ],
+          "notes": [
+            "Flags every mismatch"
+          ],
+          "state": "new"
+        }
       ],
       "arrows": [
-        {"from": 4, "to": 7, "label": "Daily report"},
-        {"from": 5, "to": 7, "label": "Our records", "offset": 0}
+        {
+          "from": 0,
+          "to": 1,
+          "label": "Pay"
+        },
+        {
+          "from": 1,
+          "to": 3,
+          "label": "Create/confirm"
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "Charge"
+        },
+        {
+          "from": 4,
+          "to": 6,
+          "label": "Webhook event"
+        },
+        {
+          "from": 6,
+          "to": 3,
+          "label": "Verify+apply"
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "label": "Update state"
+        }
       ]
     },
     {
       "n": 8,
       "caption": "The failure that matters most: the same payment arrives twice.",
-      "aria_extra": ["The idempotency key makes the second attempt free."],
+      "aria_extra": [
+        "The idempotency key makes the second attempt free."
+      ],
       "nodes": [
-        {"id": 0, "col": 0, "row": 0, "name": "Shopper", "captions": ["Pays for an order"], "state": "focus"},
-        {"id": 1, "col": 1, "row": 0, "name": "Checkout", "captions": ["Takes the payment"], "state": "focus"},
-        {"id": 2, "col": 2, "row": 0, "name": "Idempotency store", "captions": ["Remembers each request"], "notes": ["Replay returns the first result"], "state": "focus"},
-        {"id": 3, "col": 1, "row": 1, "name": "Payment service", "captions": ["Charges the provider"], "notes": ["Provider timeout ≠ failure"], "state": "focus"},
-        {"id": 4, "col": 2, "row": 1, "name": "Provider", "captions": ["Moves the money"], "notes": ["May have charged anyway"], "state": "focus"},
-        {"id": 5, "col": 0, "row": 1, "name": "Ledger", "captions": ["Two entries per payment"], "notes": ["Debit and credit"], "state": "focus"},
-        {"id": 6, "col": 0, "row": 2, "name": "Inventory", "captions": ["Reserves the stock"], "notes": ["Release on failure"], "state": "context"},
-        {"id": 7, "col": 1, "row": 2, "name": "Reconciliation", "captions": ["Compares both sides"], "notes": ["Flags every mismatch"], "state": "focus"}
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Shopper",
+          "captions": [
+            "Pays for an order"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 1,
+          "row": 0,
+          "name": "Checkout",
+          "captions": [
+            "Takes the payment"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 2,
+          "col": 2,
+          "row": 0,
+          "name": "Idempotency store",
+          "captions": [
+            "Remembers each request"
+          ],
+          "notes": [
+            "Replay returns the first result"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 3,
+          "col": 1,
+          "row": 1,
+          "name": "Payment service",
+          "captions": [
+            "Charges the provider"
+          ],
+          "notes": [
+            "Provider timeout ≠ failure"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 4,
+          "col": 2,
+          "row": 1,
+          "name": "Provider",
+          "captions": [
+            "Moves the money"
+          ],
+          "notes": [
+            "May have charged anyway"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 5,
+          "col": 0,
+          "row": 1,
+          "name": "Ledger",
+          "captions": [
+            "Two entries per payment"
+          ],
+          "notes": [
+            "Debit and credit"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 6,
+          "col": 0,
+          "row": 2,
+          "name": "Inventory",
+          "captions": [
+            "Reserves the stock"
+          ],
+          "notes": [
+            "Release on failure"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 7,
+          "col": 1,
+          "row": 2,
+          "name": "Reconciliation",
+          "captions": [
+            "Compares both sides"
+          ],
+          "notes": [
+            "Flags every mismatch"
+          ],
+          "state": "focus"
+        }
       ],
       "arrows": [
-        {"from": 0, "to": 1, "label": "Retry same key"},
-        {"from": 1, "to": 2, "label": "Already seen"},
-        {"from": 3, "to": 4, "label": "Query status", "offset": 0},
-        {"from": 4, "to": 7, "label": "Daily report", "offset": 0}
+        {
+          "from": 0,
+          "to": 1,
+          "label": "Pay"
+        },
+        {
+          "from": 1,
+          "to": 3,
+          "label": "Idempotent request"
+        },
+        {
+          "from": 3,
+          "to": 5,
+          "label": "Idempotency key"
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "Charge"
+        },
+        {
+          "from": 4,
+          "to": 6,
+          "label": "Webhook"
+        },
+        {
+          "from": 6,
+          "to": 3,
+          "label": "Verified update"
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "label": "Ledger/record"
+        }
       ]
     },
     {
       "n": 9,
       "caption": "The finished design: remember, charge, record, and verify.",
       "nodes": [
-        {"id": 0, "col": 0, "row": 0, "name": "Shopper", "captions": ["Pays for an order"], "state": "focus"},
-        {"id": 1, "col": 1, "row": 0, "name": "Checkout", "captions": ["Takes the payment"], "state": "focus"},
-        {"id": 2, "col": 2, "row": 0, "name": "Idempotency store", "captions": ["Remembers each request"], "notes": ["Same key → same result"], "state": "focus"},
-        {"id": 3, "col": 1, "row": 1, "name": "Payment service", "captions": ["Charges the provider"], "notes": ["One interface, many providers"], "state": "focus"},
-        {"id": 4, "col": 2, "row": 1, "name": "Provider", "captions": ["Moves the money"], "notes": ["External, can time out"], "state": "focus"},
-        {"id": 5, "col": 0, "row": 1, "name": "Ledger", "captions": ["Two entries per payment"], "notes": ["Debit and credit"], "state": "focus"},
-        {"id": 6, "col": 0, "row": 2, "name": "Inventory", "captions": ["Reserves the stock"], "notes": ["Release on failure"], "state": "focus"},
-        {"id": 7, "col": 1, "row": 2, "name": "Reconciliation", "captions": ["Compares both sides"], "notes": ["Flags every mismatch"], "state": "focus"}
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Shopper",
+          "captions": [
+            "Pays for an order"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 1,
+          "row": 0,
+          "name": "Checkout",
+          "captions": [
+            "Takes the payment"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 2,
+          "col": 2,
+          "row": 0,
+          "name": "Idempotency store",
+          "captions": [
+            "Remembers each request"
+          ],
+          "notes": [
+            "Same key → same result"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 3,
+          "col": 1,
+          "row": 1,
+          "name": "Payment service",
+          "captions": [
+            "Charges the provider"
+          ],
+          "notes": [
+            "One interface, many providers"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 4,
+          "col": 2,
+          "row": 1,
+          "name": "Provider",
+          "captions": [
+            "Moves the money"
+          ],
+          "notes": [
+            "External, can time out"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 5,
+          "col": 0,
+          "row": 1,
+          "name": "Ledger",
+          "captions": [
+            "Two entries per payment"
+          ],
+          "notes": [
+            "Debit and credit"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 6,
+          "col": 0,
+          "row": 2,
+          "name": "Inventory",
+          "captions": [
+            "Reserves the stock"
+          ],
+          "notes": [
+            "Release on failure"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 7,
+          "col": 1,
+          "row": 2,
+          "name": "Reconciliation",
+          "captions": [
+            "Compares both sides"
+          ],
+          "notes": [
+            "Flags every mismatch"
+          ],
+          "state": "focus"
+        }
       ],
       "arrows": [
-        {"from": 0, "to": 1, "label": "Pay with key"},
-        {"from": 1, "to": 2, "label": "Check key"},
-        {"from": 1, "to": 3, "label": "Charge $50"},
-        {"from": 3, "to": 4, "label": "Authorize"},
-        {"from": 3, "to": 5, "label": "Write both entries"},
-        {"from": 4, "to": 7, "label": "Daily report", "offset": 0}
+        {
+          "from": 0,
+          "to": 1,
+          "label": "Pay with key"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "Check key"
+        },
+        {
+          "from": 1,
+          "to": 3,
+          "label": "Charge $50"
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "Authorize"
+        },
+        {
+          "from": 3,
+          "to": 5,
+          "label": "Write both entries"
+        },
+        {
+          "from": 4,
+          "to": 7,
+          "label": "Daily report",
+          "offset": 0
+        }
       ]
     }
   ]

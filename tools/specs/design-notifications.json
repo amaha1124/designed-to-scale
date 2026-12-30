@@ -290,21 +290,34 @@
       ],
       "arrows": [
         {
+          "from": 0,
+          "to": 1,
+          "label": "Send notice"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "Enqueue"
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "label": "Pull job"
+        },
+        {
           "from": 3,
           "to": 4,
-          "label": "Email notice"
+          "label": "Email"
         },
         {
           "from": 3,
           "to": 5,
-          "label": "Push notice",
-          "offset": 0
+          "label": "Push"
         },
         {
           "from": 3,
           "to": 6,
-          "label": "SMS notice",
-          "offset": 0
+          "label": "SMS"
         }
       ]
     },
@@ -417,6 +430,26 @@
       ],
       "arrows": [
         {
+          "from": 0,
+          "to": 1,
+          "label": "Send notice"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "Enqueue"
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "label": "Pull job"
+        },
+        {
+          "from": 3,
+          "to": 5,
+          "label": "Deliver"
+        },
+        {
           "from": 3,
           "to": 7,
           "label": "After 5 failures"
@@ -425,7 +458,7 @@
           "from": 7,
           "to": 3,
           "label": "Replay later",
-          "offset": 0
+          "offset": 30
         }
       ]
     },
@@ -551,6 +584,11 @@
       ],
       "arrows": [
         {
+          "from": 0,
+          "to": 1,
+          "label": "Send notice"
+        },
+        {
           "from": 1,
           "to": 8,
           "label": "Look up prefs"
@@ -559,7 +597,22 @@
           "from": 8,
           "to": 1,
           "label": "Allowed channels",
-          "offset": 44
+          "offset": 30
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "Enqueue"
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "label": "Pull job"
+        },
+        {
+          "from": 3,
+          "to": 5,
+          "label": "Deliver allowed"
         }
       ]
     },
@@ -684,21 +737,34 @@
       ],
       "arrows": [
         {
-          "from": 3,
-          "to": 4,
-          "label": "Circuit open, skip"
+          "from": 0,
+          "to": 1,
+          "label": "Send notice"
         },
         {
-          "from": 3,
-          "to": 6,
-          "label": "Urgent via SMS",
-          "offset": 0
+          "from": 1,
+          "to": 2,
+          "label": "Enqueue"
         },
         {
           "from": 2,
           "to": 3,
-          "label": "Keep pulling",
-          "offset": 0
+          "label": "Pull job"
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "Email (open circuit)"
+        },
+        {
+          "from": 3,
+          "to": 6,
+          "label": "Fallback SMS"
+        },
+        {
+          "from": 3,
+          "to": 5,
+          "label": "Push"
         }
       ]
     },
@@ -831,6 +897,12 @@
           "label": "Check prefs"
         },
         {
+          "from": 8,
+          "to": 1,
+          "label": "Allowed",
+          "offset": 30
+        },
+        {
           "from": 1,
           "to": 2,
           "label": "Enqueue"
@@ -838,19 +910,27 @@
         {
           "from": 2,
           "to": 3,
-          "label": "Pull highest"
+          "label": "Pull highest priority"
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "Email"
         },
         {
           "from": 3,
           "to": 5,
-          "label": "Push notice",
-          "offset": 0
+          "label": "Push"
+        },
+        {
+          "from": 3,
+          "to": 6,
+          "label": "SMS"
         },
         {
           "from": 3,
           "to": 7,
-          "label": "After 5 failures",
-          "offset": 0
+          "label": "After 5 failures"
         }
       ]
     }
