@@ -243,20 +243,14 @@ def render_node(info, rng) -> str:
         cls += " is-new"
 
     parts = [f'<g class="{cls}" data-node="{info["id"]}">']
-    x,y,w,h,cx,cy = info["x"], info["y"], info["w"], info["h"], info["cx"], info["cy"]
+    cx = info["cx"]
     depth = 10
-    # ground shadow
     parts.append(f'      <ellipse class="node-shadow" cx="{cx + 4:.1f}" cy="{y + h + 8:.1f}" rx="{w/2 - 8:.1f}" ry="9" fill="rgba(29,27,24,0.14)"/>')
-    # 3D extrusion (right + bottom faces)
     parts.append(f'      <path class="node-side node-side-r" d="M {x+w:.1f} {y:.1f} L {x+w+depth:.1f} {y+depth:.1f} L {x+w+depth:.1f} {y+h+depth:.1f} L {x+w:.1f} {y+h:.1f} Z" fill="#d4c8b4" stroke="#b8ac98" stroke-width="0.9"/>')
     parts.append(f'      <path class="node-side node-side-b" d="M {x:.1f} {y+h:.1f} L {x+w:.1f} {y+h:.1f} L {x+w+depth:.1f} {y+h+depth:.1f} L {x+depth:.1f} {y+h+depth:.1f} Z" fill="#ddd2c0" stroke="#b8ac98" stroke-width="0.9"/>')
-    # top face
     parts.append(f'      <rect class="node-paper" x="{x}" y="{y}" width="{w}" height="{h}"/>'
                  f'<path class="node-stroke" d="{wobbly_rect(x, y, w, h, rng)}"/>')
-    # top highlight
     parts.append(f'      <path class="node-highlight" d="M {x+3:.1f} {y+3:.1f} L {x+w-3:.1f} {y+3:.1f} L {x+w-14:.1f} {y+14:.1f} L {x+14:.1f} {y+14:.1f} Z" fill="rgba(255,255,255,0.42)"/>')
-
-    cx = info["cx"]
     idx = 0
     ys = info["ys"]
     for i, line in enumerate(info["name_lines"]):
