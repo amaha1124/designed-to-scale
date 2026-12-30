@@ -55,6 +55,7 @@
   --line: #23262d;
   --line-soft: #1b1d23;
   --line-strong: #343740;
+  --edge: #9a9da6;
   --ink: #f2f3f5;
   --muted: #9699a3;
   --green: #1a3320;
@@ -78,605 +79,101 @@
   --sidebar-muted: #9699a3;
   --sidebar-active: #1b1d23;
   --sidebar-highlight: #62d26f;
-  --board-grid: #23262d;
-  --board-bg: #111318;
-  --pop-shadow: 1.5px 2.5px 0 #000;
 }
 
-/* ——— global type & surface ——— */
-html {
-  font-family: var(--body-font);
-}
-body {
-  background:
-    radial-gradient(120% 80% at 50% 0%, rgba(255, 250, 242, 0.55), transparent 60%),
-    var(--canvas);
-  color: var(--ink);
-  font-family: var(--body-font);
-  font-size: 13px;
-  line-height: 1.45;
-  font-feature-settings: "calt" 0, "liga" 0;
-}
-
-/* ——— left outline: warm paper sidebar ——— */
-.outline {
-  background: var(--sidebar);
-  color: var(--sidebar-text);
-  border-right: 1px solid var(--line-strong);
-  padding: 1.1rem 0.75rem 0.9rem;
-}
-.outline .brand strong {
-  font-size: 0.95rem;
-  letter-spacing: -0.02em;
-}
-.outline .brand p {
-  color: var(--sidebar-muted);
-  font-size: 0.72rem;
-}
-.outline .brand-mark {
-  background: var(--green-tile);
-  border: 1.5px solid var(--ink);
-  border-radius: 8px;
-  color: var(--ink);
-  box-shadow: 1px 1.5px 0 var(--drop);
-}
-.search {
-  border: 1.5px solid var(--line-strong);
-  border-radius: 9px;
-  background: var(--sheet);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
-}
-.search:focus-within {
-  border-color: var(--ink);
-}
-.search input {
-  background: transparent;
-  color: var(--ink);
-}
-.search input::placeholder {
-  color: var(--muted);
-}
-.outline nav {
-  margin-top: 0.85rem;
-}
-.outline .chapter-title,
-.outline [class*="chapter"] > button,
-.outline nav > div > button {
-  color: var(--ink);
-  font-weight: 600;
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.outline a {
-  color: var(--sidebar-text);
-  border-radius: 8px;
-  font-size: 0.84rem;
-}
-.outline a:hover {
-  background: var(--sidebar-active);
-}
-.outline a[aria-current],
-.outline a.is-active {
-  background: var(--green-tile);
-  border-color: var(--line-strong);
-  color: var(--ink);
-  font-weight: 600;
-  box-shadow: 1px 1.5px 0 var(--drop);
-}
-.lesson-dot {
-  border-color: var(--line-strong);
-  background: var(--sheet);
-  color: var(--muted);
-}
-.lesson-dot.done {
-  background: var(--green);
-  border-color: var(--ink);
-  color: var(--ink);
-}
-.progress p {
-  color: var(--sidebar-muted);
-}
-progress {
-  accent-color: var(--green-3);
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-/* ——— top bar ——— */
-.top {
-  background: linear-gradient(var(--sheet), var(--paper) 220px);
-  border-bottom: 1.5px solid var(--line-strong);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 18px -16px var(--drop);
-  color: var(--muted);
-  min-height: 3.4rem;
-  font-size: 0.8rem;
-  letter-spacing: 0.01em;
-}
-.home-link {
-  color: var(--ink);
-  font-weight: 700;
-  padding: 0.3rem 0.55rem;
-  border: 1.5px solid transparent;
-  border-radius: 8px;
-}
-.home-link:hover {
-  border-color: var(--line-strong);
-  background: var(--sheet);
-}
-#breadcrumb {
-  color: var(--muted);
-  font-weight: 500;
-}
-#color-mode {
-  background: var(--sheet);
-  border: 1.5px solid var(--line-strong);
-  border-radius: 8px;
-  color: var(--ink);
-  box-shadow: 1px 1.5px 0 var(--drop);
-}
-
-/* ——— lesson page ——— */
-.lesson-intro h1 {
-  font-family: var(--heading-font);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--ink);
-}
-.lesson-intro p {
-  color: var(--muted);
-}
-.step-count {
-  color: var(--rust);
-  letter-spacing: 0.08em;
-}
-
-/* step chips → timeline pills */
-.steps {
-  gap: 0.5rem;
-  border-bottom: none;
-  padding-bottom: 0.35rem;
-}
-.steps a {
-  background: var(--sheet);
-  border: 1.5px solid var(--line-strong);
-  border-radius: 999px;
-  color: var(--ink);
-  font-size: 0.76rem;
-  font-weight: 500;
-  box-shadow: 1px 1.5px 0 transparent;
-  transition: background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-}
-.steps a span {
-  background: var(--paper);
-  border: 1.5px solid var(--line-strong);
-  color: var(--muted);
-  font-weight: 700;
-}
-.steps a:hover {
-  border-color: var(--ink);
-  box-shadow: var(--pop-shadow);
-  transform: translateY(-1px);
-}
-.steps a[aria-current] {
-  background: var(--green-tile);
-  border-color: var(--ink);
-  box-shadow: var(--pop-shadow);
-  font-weight: 700;
-}
-.steps a[aria-current] span {
-  background: var(--green);
-  border-color: var(--ink);
-  color: var(--ink);
-}
-
-/* reading + board = warm sheet cards */
-.reading,
-.board {
-  background: linear-gradient(var(--sheet), var(--card) 240px), var(--sheet);
-  border: 1.5px solid var(--line-strong);
-  border-radius: 14px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 1px 0 rgba(255, 255, 255, 0.35),
-    0 18px 40px -30px var(--drop);
-}
-.reading {
-  padding: 1.1rem 1.2rem;
-}
-.board {
-  background: linear-gradient(var(--sheet), var(--paper) 240px), var(--sheet);
-}
-.board-head {
-  border-bottom: 1px solid var(--line-soft);
-  color: var(--ink);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-.board-state:not([hidden]) {
-  background: transparent;
-}
-.board-state > div,
-.board-state dt,
-.board-state dd {
-  background: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: 9px;
-  color: var(--ink);
-}
-.diagram {
-  background:
-    radial-gradient(circle at 1px 1px, var(--board-grid) 1px, transparent 0) 0 0 / 18px 18px,
-    var(--board-bg);
-  border-radius: 10px;
-  border: 1px solid var(--line-soft);
-}
-
-/* prose */
-.prose {
-  color: var(--ink);
-  font-size: 0.88rem;
-  line-height: 1.6;
-}
-.prose h3 {
-  font-family: var(--heading-font);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-top: 1.1rem;
-}
-.prose blockquote {
-  background: var(--green-tile);
-  border-left: 3px solid var(--green-3);
-  border-radius: 0 8px 8px 0;
-  color: var(--ink);
-}
-.prose table {
-  border-radius: 9px;
-  overflow: hidden;
-}
-.prose th {
-  background: var(--orange);
-  border-color: var(--line-strong);
-  font-weight: 700;
-  color: var(--ink);
-}
-.prose td {
-  background: var(--sheet);
-  border-color: var(--line);
-}
-.prose code {
-  background: var(--violet);
-  border-radius: 4px;
-  padding: 0.05rem 0.3rem;
-  font-size: 0.92em;
-}
-.prose pre {
-  background: var(--card);
-  border: 1.5px solid var(--line-strong);
-  border-radius: 10px;
-}
-.prose pre code {
-  background: transparent;
-  padding: 0;
-}
-.prose strong {
-  color: var(--ink);
-}
-.prose a {
-  color: var(--accent);
-  text-decoration-color: var(--green-3);
-  text-underline-offset: 2px;
-}
-
-/* home cards */
-.home-chapters section {
-  background: linear-gradient(var(--sheet), var(--card)), var(--sheet);
-  border: 1.5px solid var(--line-strong);
-  border-radius: 14px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    0 14px 30px -26px var(--drop);
-}
-.home-chapters h2 {
-  font-family: var(--heading-font);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-.home-chapters a {
-  color: var(--ink);
-  font-weight: 500;
-}
-.home-chapters a:hover {
-  color: var(--accent);
-}
-.home-credit {
-  color: var(--muted);
-  font-size: 0.78rem;
-}
-
-/* buttons */
-.button,
-#outline-toggle {
-  background: var(--sheet);
-  border: 1.5px solid var(--line-strong);
-  border-radius: 10px;
-  color: var(--ink);
-  font-family: var(--body-font);
-  font-weight: 600;
-  font-size: 0.84rem;
-  box-shadow: 1px 1.5px 0 transparent;
-  transition: box-shadow 0.15s ease, transform 0.15s ease, background 0.15s ease;
-}
-.button:hover,
-#outline-toggle:hover {
-  background: var(--green-tile);
-  border-color: var(--ink);
-  box-shadow: var(--pop-shadow);
-  transform: translateY(-1px);
-}
-.button.primary {
-  background: var(--green);
-  border: 1.5px solid var(--ink);
-  color: var(--ink);
-  box-shadow: var(--pop-shadow);
-}
-.button.primary:hover {
-  background: var(--green-2);
-  filter: none;
-  transform: translateY(-1px);
-}
-.completion[aria-pressed="true"] {
-  background: var(--green-tile);
-  border-color: var(--ink);
-}
-
-/* step transition polish */
-.step-layout,
-.reading,
-.board {
-  animation: step-in 0.22s ease;
-}
-@keyframes step-in {
-  from {
-    opacity: 0.4;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .step-layout,
-  .reading,
-  .board,
-  .steps a {
-    animation: none;
-    transition: none;
-  }
-}
-
-/* pane divider */
-.pane-divider::after {
-  background: var(--line-strong);
-}
-
-/* diagram svg strokes stay ink-like */
-.diagram svg .board-node rect,
-.diagram svg .board-node path {
-  stroke: var(--ink);
-}
-
-/* outline scrollbars */
-.outline::-webkit-scrollbar {
-  width: 8px;
-}
-.outline::-webkit-scrollbar-thumb {
-  background: var(--line-strong);
-  border-radius: 99px;
-}
-
-/* ——— top navigation (injected by extensions.js) ——— */
-#sdt-topnav {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  height: 54px;
-  padding: 0 1.25rem 0 1.1rem;
-  background: linear-gradient(var(--sheet), var(--paper) 180px);
-  border-bottom: 1.5px solid var(--line-strong);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 18px -16px var(--drop);
-}
-.sdt-brand {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  color: var(--ink);
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 0.98rem;
-  letter-spacing: -0.02em;
-  flex: 0 0 auto;
-}
-.sdt-brand svg {
-  background: var(--green-tile);
-  border: 1.5px solid var(--ink);
-  border-radius: 7px;
-  padding: 3px;
-  box-shadow: 1px 1.5px 0 var(--drop);
-}
-.sdt-tabs {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  margin-inline: 0.5rem auto;
-}
-.sdt-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.4rem 0.85rem;
-  border: 1.5px solid transparent;
-  border-radius: 999px;
-  color: var(--muted);
-  text-decoration: none;
-  font-size: 0.84rem;
-  font-weight: 600;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
-}
-.sdt-tab:hover {
-  color: var(--ink);
-  background: var(--sheet);
-  border-color: var(--line-strong);
-}
-.sdt-tab.is-active {
-  color: var(--ink);
-  background: var(--green);
-  border-color: var(--ink);
-  box-shadow: var(--pop-shadow);
-}
-.sdt-top-right {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex: 0 0 auto;
-}
-.sdt-credit {
-  color: var(--muted);
-  font-size: 0.72rem;
-  white-space: nowrap;
-}
-.sdt-credit b {
-  color: var(--ink);
-  font-weight: 700;
-}
-.layout {
-  display: grid;
-  grid-template-columns: clamp(var(--pane-min), var(--pane-width), min(var(--pane-max), calc(100% - var(--divider-width) - var(--other-min)))) var(--divider-width) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
-  min-height: 100dvh;
-}
-#sdt-topnav {
-  grid-column: 1 / -1;
-  grid-row: 1;
-}
-.pane-divider {
-  grid-row: 2;
-}
-.outline {
-  grid-row: 2;
+/* ——— inlined diagram stage: 3D box + travelling packets ——— */
+.sdt-stage {
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+}
+.sdt-stage > svg {
+  display: block;
+  width: 100%;
   height: auto;
-  min-height: 0;
-  max-height: calc(100dvh - 54px);
-}
-.workspace {
-  grid-row: 2;
-}
-/* slim the secondary bar: only count + theme remain */
-.top {
-  min-height: 2.4rem;
-  padding-block: 0.25rem;
-  border-bottom: 1px solid var(--line-soft);
-  box-shadow: none;
-  background: var(--paper);
-}
-.top .home-link {
-  display: none;
+  max-height: clamp(16rem, 64dvh, 48rem);
+  overflow: visible;
+  /* preserve-3d so nested transforms interact correctly */
+  transform-style: preserve-3d;
+  perspective: 800px;
 }
 
-
-/* ——— bottom step timeline ——— */
-.steps--timeline {
-  order: 10;
-  margin-top: 1rem;
-  padding: 0.65rem 0.25rem 0.15rem;
-  border-top: 1.5px solid var(--line-strong);
-  border-bottom: none;
-  justify-content: space-between;
-  overflow-x: auto;
+/* subtle resting depth on nodes – makes flat rects feel slightly 3D */
+.sdt-stage .board-node {
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+  /* drop-shadow gives the illusion of height/edge */
+  filter: drop-shadow(2px 4px 6px rgb(29 27 24 / 0.15));
+  /* a faint linear‑gradient “top” highlight mimics light falling on an edge */
+  background: linear-gradient(180deg, transparent 40%, rgba(255,255,255,0.03) 50%);
+  transition: filter 0.2s ease, background 0.2s ease;
+  /* force our palette over the SVG’s internal style */
+  --sdt-paper: #f4ebe0;
 }
-.steps--timeline a {
-  flex-direction: column;
-  gap: 0.3rem;
-  min-width: 4.2rem;
-  max-width: 7rem;
-  padding: 0.4rem 0.35rem;
-  border: none;
-  background: transparent;
-  box-shadow: none;
-  text-align: center;
-  font-size: 0.68rem;
-  line-height: 1.25;
-}
-.steps--timeline a span {
-  width: 1.55rem;
-  height: 1.55rem;
-  font-size: 0.74rem;
-  background: var(--paper);
-  border: 1.5px solid var(--line-strong);
-  box-shadow: none;
-}
-.steps--timeline a:hover {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  transform: none;
-  color: var(--accent);
-}
-.steps--timeline a[aria-current] {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  color: var(--ink);
-  font-weight: 700;
-}
-.steps--timeline a[aria-current] span {
-  background: var(--green);
-  border-color: var(--ink);
-  box-shadow: var(--pop-shadow);
-}
-.steps--timeline::before {
-  content: "";
-  position: absolute;
-}
-.lesson-footer {
-  order: 11;
+.sdt-stage .board-node.is-enter {
+  filter: drop-shadow(2px 6px 10px rgb(29 27 24 / 0.25));
+  background: linear-gradient(180deg, transparent 30%, rgba(255,255,255,0.08) 50%);
 }
 
-/* ——— diagram left / reading right (original: stage center, text right) ——— */
-.step-layout.has-board {
-  grid-template-columns: minmax(0, 1fr) var(--divider-width, 12px) clamp(15rem, 22vw, 24rem);
+/* hit flash when a packet reaches a box */
+@media (prefers-reduced-motion: no-preference) {
+  .sdt-stage .board-node.is-hit {
+    animation: sdt-node-hit 0.5s ease;
+  }
 }
-.step-layout.has-board > .board {
-  grid-column: 1;
-  grid-row: 1;
+@keyframes sdt-node-hit {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.045); }
 }
-.step-layout.has-board > .pane-divider {
-  grid-column: 2;
-  grid-row: 1;
+.sdt-stage .board-node.is-hit .node-paper {
+  fill: #e8efd9 !important;
 }
-.step-layout.has-board > .reading {
-  grid-column: 3;
-  grid-row: 1;
-  max-width: none;
-}
-.step-layout:not(.has-board) > .reading {
-  max-width: 52rem;
+.sdt-stage .board-node.is-hit .node-stroke {
+  stroke: #3d6b2e;
+  stroke-width: 2.2;
 }
 
-/* lesson-view: allow order-based timeline placement as fallback */
-#lesson-view {
-  display: flex;
-  flex-direction: column;
+/* ——— force our palette over the SVG’s internal style ——— */
+.sdt-stage .node-paper {
+  fill: var(--sdt-paper) !important;
+  /* keep a hairline stroke so the node stands out */
+  stroke: var(--line, #ddd3c5) !important;
+  stroke-width: 1.4 !important;
 }
-#lesson-view > .lesson-intro { order: 1; }
-#lesson-view > .steps--timeline { order: 3; }
-#lesson-view > .step-layout { order: 2; }
-#lesson-view > .lesson-footer { order: 4; }
-#lesson-view > .steps:not(.steps--timeline) { order: 1; }
+.sdt-stage text,
+.sdt-stage .node-name,
+.sdt-stage .node-caption,
+.sdt-stage .node-note {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  /* legible contrast on light paper */
+  fill: #1d1b18 !important;
+}
+.sdt-stage .node-name path,
+.sdt-stage .node-caption path,
+.sdt-stage .node-note path {
+  stroke: #1d1b18 !important;
+  stroke-width: 1.5 !important;
+}
+
+/* ——— 3D pop-in when a step’s boxes appear ——— */
+@media (prefers-reduced-motion: no-preference) {
+  .sdt-stage .board-node {
+    animation: sdt-node-in 0.55s cubic-bezier(0.22, 0.9, 0.28, 1) both;
+    animation-delay: calc(var(--sdt-i, 0) * 80ms);
+  }
+}
+@keyframes sdt-node-in {
+  0% {
+    opacity: 0;
+    transform: perspective(720px) translateY(20px) rotateX(18deg) scale(0.9);
+  }
+  60% {
+    opacity: 1;
+    transform: perspective(720px) translateY(-3px) rotateX(-5deg) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(720px) translateY(0) rotateX(0deg) scale(1);
+  }
+}
