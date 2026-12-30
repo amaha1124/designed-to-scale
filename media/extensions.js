@@ -140,7 +140,7 @@ function decorateStage(svg) {
   }
   // node depth: shadow + top highlight
   for (const node of svg.querySelectorAll(".board-node")) {
-    if (node.querySelector(".sdt-node-shadow")) continue;
+    if (node.querySelector(".sdt-node-shadow, .node-shadow, .node-side")) continue;
     const paper = node.querySelector(".node-paper");
     if (!paper) continue;
     // get geometry
