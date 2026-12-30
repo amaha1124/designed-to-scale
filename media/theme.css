@@ -862,3 +862,7 @@ progress {
 /* make arrows feel more dimensional */
 .sdt-stage .arrow-ink { stroke-linecap: round !important; filter: drop-shadow(0 1px 0 rgba(29,27,24,0.12)); }
 .sdt-stage .arrow-label rect { filter: drop-shadow(1px 2px 0 rgba(29,27,24,0.10)); }
+/* style generator-emitted 3D classes too */
+.sdt-stage .node-shadow, .sdt-stage .sdt-node-shadow { pointer-events:none; }
+.sdt-stage .node-side { pointer-events:none; }
+.sdt-stage .node-highlight { pointer-events:none; }
