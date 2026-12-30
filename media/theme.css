@@ -680,3 +680,136 @@ progress {
 #lesson-view > .step-layout { order: 2; }
 #lesson-view > .lesson-footer { order: 4; }
 #lesson-view > .steps:not(.steps--timeline) { order: 1; }
+
+/* ——— inlined diagram stage: 3D box enter + travelling packets ——— */
+.sdt-stage {
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+}
+.sdt-stage > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: clamp(16rem, 64dvh, 48rem);
+  overflow: visible;
+}
+
+/* subtle resting depth on cards */
+.sdt-stage .board-node .node-paper {
+  filter: drop-shadow(2px 3px 0.5px rgb(29 27 24 / 0.14));
+}
+
+/* 3D pop-in when a step’s boxes appear */
+@media (prefers-reduced-motion: no-preference) {
+  .sdt-stage .board-node {
+    transform-box: fill-box;
+    transform-origin: 50% 80%;
+    animation: sdt-node-in 0.55s cubic-bezier(0.22, 0.9, 0.28, 1) both;
+    animation-delay: calc(var(--sdt-i, 0) * 80ms);
+  }
+  .sdt-stage .board-node.is-enter {
+    animation: sdt-node-in 0.55s cubic-bezier(0.22, 0.9, 0.28, 1) both;
+    animation-delay: calc(var(--sdt-i, 0) * 80ms);
+  }
+}
+@keyframes sdt-node-in {
+  0% {
+    opacity: 0;
+    transform: perspective(720px) translateY(20px) rotateX(18deg) scale(0.9);
+  }
+  60% {
+    opacity: 1;
+    transform: perspective(720px) translateY(-3px) rotateX(-5deg) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(720px) translateY(0) rotateX(0deg) scale(1);
+  }
+}
+
+/* flash when a packet reaches a box */
+@media (prefers-reduced-motion: no-preference) {
+  .sdt-stage .board-node.is-hit {
+    animation: sdt-node-hit 0.5s ease;
+  }
+}
+@keyframes sdt-node-hit {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.045); }
+}
+.sdt-stage .board-node.is-hit .node-paper {
+  fill: #e8efd9;
+}
+.sdt-stage .board-node.is-hit .node-stroke {
+  stroke: #3d6b2e;
+  stroke-width: 2.2;
+}
+
+/* packet layer sits above arrows/nodes */
+.sdt-stage .sdt-packets {
+  pointer-events: none;
+}
+.sdt-stage .sdt-pkt circle {
+  stroke-width: 1.5px;
+}
+.sdt-stage .sdt-pkt--req circle {
+  fill: #f3b47f;
+  stroke: #8a5a2e;
+}
+.sdt-stage .sdt-pkt--res circle {
+  fill: #9fd28f;
+  stroke: #3d6b2e;
+}
+.sdt-stage .sdt-fx-ring {
+  fill: none;
+  stroke-width: 2px;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sdt-burst 0.7s ease-out forwards;
+}
+.sdt-stage .sdt-fx--req .sdt-fx-ring { stroke: #f3b47f; }
+.sdt-stage .sdt-fx--res .sdt-fx-ring { stroke: #9fd28f; }
+@keyframes sdt-burst {
+  0% { opacity: 1; transform: scale(0.7); stroke-width: 2.5px; }
+  45% { opacity: 1; transform: scale(1.35); }
+  100% { opacity: 0; transform: scale(2.4); stroke-width: 1px; }
+}
+
+/* legend chip for request vs response dots */
+.sdt-legend {
+  position: absolute;
+  left: 0.55rem;
+  bottom: 0.4rem;
+  display: flex;
+  gap: 0.85rem;
+  padding: 0.28rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1;
+  pointer-events: none;
+  backdrop-filter: blur(3px);
+}
+.sdt-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.sdt-legend i {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  border: 1.5px solid;
+}
+.sdt-legend .sdt-lg--req i {
+  background: #f3b47f;
+  border-color: #8a5a2e;
+}
+.sdt-legend .sdt-lg--res i {
+  background: #9fd28f;
+  border-color: #3d6b2e;
+}
