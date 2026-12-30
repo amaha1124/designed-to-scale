@@ -19,31 +19,31 @@ text{font-family:system-ui,sans-serif}
 <g aria-hidden="true"><path class="arrow-halo" d="M244.0 102.0 L418.0 102.0"/>
 <path class="arrow-ink" d="M244.0 102.0 C301.4 112.0, 358.8 107.0, 418.0 102.0"/>
 <path class="arrow-ink" d="M409.0 106.3 L418.0 102.0 L409.0 97.7"/>
-<g class="arrow-label"><rect x="302.0" y="103.0" width="58.0" height="20" rx="4"/><text x="331.0" y="117.0" text-anchor="middle" textLength="44.0" lengthAdjust="spacingAndGlyphs">Request</text></g>
+
 <path class="arrow-halo" d="M606.0 102.0 L780.0 102.0"/>
 <path class="arrow-ink" d="M606.0 102.0 C663.4 112.0, 720.8 107.0, 780.0 102.0"/>
 <path class="arrow-ink" d="M771.0 106.3 L780.0 102.0 L771.0 97.7"/>
-<g class="arrow-label"><rect x="664.0" y="103.0" width="58.0" height="20" rx="4"/><text x="693.0" y="117.0" text-anchor="middle" textLength="44.0" lengthAdjust="spacingAndGlyphs">Route</text></g>
+
 <path class="arrow-halo" d="M530.0 172.0 L530.0 480.0"/>
 <path class="arrow-ink" d="M530.0 172.0 C520.0 273.6, 525.0 375.3, 530.0 480.0"/>
 <path class="arrow-ink" d="M525.7 471.0 L530.0 480.0 L534.3 471.0"/>
-<g class="arrow-label"><rect x="489.0" y="315.0" width="58.0" height="20" rx="4"/><text x="518.0" y="329.0" text-anchor="middle" textLength="44.0" lengthAdjust="spacingAndGlyphs">Route</text></g>
+
 <path class="arrow-halo" d="M781.5 105.1 L604.5 322.9"/>
 <path class="arrow-ink" d="M781.5 105.1 C715.3 170.7, 660.8 245.7, 604.5 322.9"/>
 <path class="arrow-ink" d="M606.8 313.2 L604.5 322.9 L613.6 318.6"/>
-<g class="arrow-label"><rect x="647.7" y="195.4" width="72.0" height="20" rx="4"/><text x="683.7" y="209.4" text-anchor="middle" textLength="58.0" lengthAdjust="spacingAndGlyphs">Read/Write</text></g>
+
 <path class="arrow-halo" d="M530.0 480.0 L530.0 396.0"/>
 <path class="arrow-ink" d="M530.0 480.0 C540.0 452.3, 535.0 424.6, 530.0 396.0"/>
 <path class="arrow-ink" d="M534.3 405.0 L530.0 396.0 L525.7 405.0"/>
-<g class="arrow-label"><rect x="506.0" y="427.0" width="72.0" height="20" rx="4"/><text x="542.0" y="441.0" text-anchor="middle" textLength="58.0" lengthAdjust="spacingAndGlyphs">Read/Write</text></g>
+
 <path class="arrow-halo" d="M874.0 172.0 L874.0 256.0"/>
 <path class="arrow-ink" d="M874.0 172.0 C864.0 199.7, 869.0 227.4, 874.0 256.0"/>
 <path class="arrow-ink" d="M869.7 247.0 L874.0 256.0 L878.3 247.0"/>
-<g class="arrow-label"><rect x="818.8" y="203.0" width="86.4" height="20" rx="4"/><text x="862.0" y="217.0" text-anchor="middle" textLength="72.4" lengthAdjust="spacingAndGlyphs">Owner lookup</text></g>
+
 <path class="arrow-halo" d="M242.5 322.9 L419.5 105.1"/>
 <path class="arrow-ink" d="M242.5 322.9 C308.7 257.3, 363.2 182.3, 419.5 105.1"/>
 <path class="arrow-ink" d="M417.2 114.8 L419.5 105.1 L410.4 109.4"/>
-<g class="arrow-label"><rect x="311.3" y="210.6" width="58.0" height="20" rx="4"/><text x="340.3" y="224.6" text-anchor="middle" textLength="44.0" lengthAdjust="spacingAndGlyphs">Needs</text></g>
+
 <g class="board-node" data-node="0">
       <rect class="node-paper" x="60" y="36" width="180" height="132"/><path class="node-stroke" d="M60.81440027533099 36.91569050224498 C95.6970430730842 36.758470197888094, 131.4695009152405 34.00980077323504, 239.24608507631348 36.372718727309255 M59.383767714956775 36.251368678500874 C100.26082044863142 36.03478053677827, 139.7687537765596 35.49359155315906, 239.44864442781545 36.71517507969402 M241.4598690318875 34.33803824158385 C240.46496038587577 65.87904966110365, 241.12191948147304 91.86185766952113, 241.32102036653086 167.17411281140522 M240.28279382423497 35.240689646592365 C240.62468202212824 70.61112795597874, 239.69703691551462 106.88242624117993, 240.38653300390578 168.33463153629563 M241.00016153035685 167.7972318557091 C202.15786116486416 169.50825590378605, 160.7584947402589 168.9919074553903, 61.74463376877829 167.61665269704537 M239.1037447629962 167.86345459013245 C172.25225534983912 168.44635294208302, 105.42759684831836 168.18846178332345, 60.89200223223306 168.03975212215445 M59.315426086168735 167.73260545106604 C60.28765715551935 128.68920826623219, 58.64184544575773 92.4533364300616, 60.56221031723544 34.854223271925 M60.207059068838134 168.948311885586 C58.49154212801158 119.36161096445284, 58.97229383765161 71.11023962362668, 60.41870354101993 36.93862857311033"/>
       <text class="node-name" x="150" y="89" text-anchor="middle">Client</text><text class="node-caption" x="150" y="111" text-anchor="middle">Creates and reads</text><text class="node-caption" x="150" y="128" text-anchor="middle">notes</text>
