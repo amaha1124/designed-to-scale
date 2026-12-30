@@ -327,11 +327,10 @@ function stepPackets(state, dt) {
 }
 
 function startStageMotion(stage) {
-  if (stageStates.has(stage)) return;
   const svg = stage.querySelector("svg");
   if (!svg) return;
-
-  armNodeEnter(svg);
+  armNodeEnter(svg); // replay drop-in on every step
+  if (stageStates.has(stage)) return;
 
   if (reducedMotion()) {
     stageStates.set(stage, { packets: [], paths: [], layer: null, svg, static: true });
