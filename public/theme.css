@@ -813,3 +813,30 @@ progress {
   background: #9fd28f;
   border-color: #3d6b2e;
 }
+/* --- readability + 3D fix for inlined SVG (SVG <style> removed on inline) --- */
+.sdt-stage .node-paper { fill: var(--paper, #f4ebe0) !important; stroke: var(--line-strong, #c6bbac) !important; stroke-width: 1.4 !important; }
+.sdt-stage .is-active .node-paper { fill: #f6f1e7 !important; stroke: #8f7f64 !important; }
+.sdt-stage .is-new .node-paper { fill: #e8f3e4 !important; stroke: #6d9461 !important; }
+.sdt-stage .node-stroke { fill: none !important; stroke: #7a7268 !important; stroke-width: 1.2 !important; }
+.sdt-stage .is-active .node-stroke { stroke: #6f604c !important; stroke-width: 1.6 !important; }
+.sdt-stage .node-name,
+.sdt-stage .node-caption,
+.sdt-stage .node-note,
+.sdt-stage text { fill: #1d1b18 !important; paint-order: stroke; }
+.sdt-stage .node-name { font-size: 20px; font-weight: 700 !important; }
+.sdt-stage .node-caption { font-size: 16px; font-weight: 500 !important; fill: #4f4a43 !important; }
+.sdt-stage .node-note { font-size: 16px; font-weight: 600 !important; fill: #674110 !important; }
+.sdt-stage .note-rule { stroke: #b79a67 !important; stroke-dasharray: 3 2; }
+.sdt-stage .arrow-halo { fill: none !important; stroke: #f4ebe0 !important; stroke-width: 6 !important; }
+.sdt-stage .arrow-ink { fill: none !important; stroke: #7a6a55 !important; stroke-width: 1.6 !important; }
+.sdt-stage .arrow-label rect { fill: #fbf7f1 !important; stroke: #c8bca9 !important; stroke-width: 1 !important; }
+.sdt-stage .arrow-label text { fill: #4a433a !important; font-size: 15px !important; font-weight: 600 !important; }
+.sdt-stage .node-added rect { fill: #d9f0d8 !important; stroke: #6f9b63 !important; }
+.sdt-stage .node-added text { fill: #2f5e2f !important; font-size: 12px !important; font-weight: 700 !important; }
+/* stronger 3D presence */
+.sdt-stage .board-node .node-paper {
+  filter: drop-shadow(3px 5px 0px rgba(29,27,24,0.18)) drop-shadow(1px 2px 2px rgba(29,27,24,0.10)) !important;
+}
+.sdt-stage .board-node.is-active .node-paper {
+  filter: drop-shadow(3px 5px 0px rgba(70,58,40,0.22)) drop-shadow(0 2px 6px rgba(29,27,24,0.10)) !important;
+}
