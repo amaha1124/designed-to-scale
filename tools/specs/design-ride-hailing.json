@@ -4,144 +4,808 @@
     {
       "n": 1,
       "caption": "A rider asks for a ride; how drivers are found is not chosen yet.",
-      "aria_extra": ["Matching design undecided."],
+      "aria_extra": [
+        "Matching design undecided."
+      ],
       "nodes": [
-        {"id": 0, "col": 0, "row": 0, "name": "Rider app", "captions": ["Requests a ride"], "state": "focus"},
-        {"id": 1, "col": 2, "row": 0, "name": "Ride API", "captions": ["Takes ride requests"], "state": "focus"}
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Rider app",
+          "captions": [
+            "Requests a ride"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 2,
+          "row": 0,
+          "name": "Ride API",
+          "captions": [
+            "Takes ride requests"
+          ],
+          "state": "focus"
+        }
       ],
       "arrows": [
-        {"from": 0, "to": 1, "label": "Request a ride"},
-        {"from": 1, "to": 0, "label": "Offer or wait", "offset": 44}
+        {
+          "from": 0,
+          "to": 1,
+          "label": "Request a ride"
+        },
+        {
+          "from": 1,
+          "to": 0,
+          "label": "Offer or wait",
+          "offset": 44
+        }
       ]
     },
     {
       "n": 2,
       "caption": "The estimate sets request volume and how often drivers report position.",
-      "aria_extra": ["125,000 driver positions per second."],
+      "aria_extra": [
+        "125,000 driver positions per second."
+      ],
       "nodes": [
-        {"id": 0, "col": 0, "row": 0, "name": "Rider app", "captions": ["Requests a ride"], "state": "focus"},
-        {"id": 1, "col": 2, "row": 0, "name": "Ride API", "captions": ["Takes ride requests"], "state": "focus"}
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Rider app",
+          "captions": [
+            "Requests a ride"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 2,
+          "row": 0,
+          "name": "Ride API",
+          "captions": [
+            "Takes ride requests"
+          ],
+          "state": "focus"
+        }
       ],
       "arrows": [
-        {"from": 0, "to": 1, "label": "Estimate traffic"}
+        {
+          "from": 0,
+          "to": 1,
+          "label": "Estimate traffic"
+        }
       ]
     },
     {
       "n": 3,
       "caption": "A trip service owns the ride from request to drop-off.",
       "nodes": [
-        {"id": 0, "col": 0, "row": 0, "name": "Rider app", "captions": ["Requests a ride"], "state": "focus"},
-        {"id": 1, "col": 1, "row": 0, "name": "Ride API", "captions": ["Takes ride requests"], "state": "focus"},
-        {"id": 2, "col": 2, "row": 0, "name": "Trip service", "captions": ["Owns the ride state"], "notes": ["Requested to completed"], "state": "new"}
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Rider app",
+          "captions": [
+            "Requests a ride"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 1,
+          "row": 0,
+          "name": "Ride API",
+          "captions": [
+            "Takes ride requests"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 2,
+          "col": 2,
+          "row": 0,
+          "name": "Trip service",
+          "captions": [
+            "Owns the ride state"
+          ],
+          "notes": [
+            "Requested to completed"
+          ],
+          "state": "new"
+        }
       ],
       "arrows": [
-        {"from": 0, "to": 1, "label": "Request a ride"},
-        {"from": 1, "to": 2, "label": "Create trip"}
+        {
+          "from": 0,
+          "to": 1,
+          "label": "Request a ride"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "Create trip"
+        }
       ]
     },
     {
       "n": 4,
       "caption": "Drivers report position into a stream the rest of the system can read.",
-      "aria_extra": ["One position every four seconds per driver."],
+      "aria_extra": [
+        "One position every four seconds per driver."
+      ],
       "nodes": [
-        {"id": 0, "col": 0, "row": 0, "name": "Rider app", "captions": ["Requests a ride"], "state": "context"},
-        {"id": 1, "col": 1, "row": 0, "name": "Ride API", "captions": ["Takes ride requests"], "state": "focus"},
-        {"id": 2, "col": 2, "row": 0, "name": "Trip service", "captions": ["Owns the ride state"], "notes": ["Requested to completed"], "state": "focus"},
-        {"id": 3, "col": 0, "row": 1, "name": "Driver app", "captions": ["Reports position"], "notes": ["Every 4 seconds"], "state": "new"},
-        {"id": 4, "col": 1, "row": 1, "name": "Location stream", "captions": ["Append-only log"], "notes": ["Keyed by driver ID"], "state": "new"}
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Rider app",
+          "captions": [
+            "Requests a ride"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 1,
+          "col": 1,
+          "row": 0,
+          "name": "Ride API",
+          "captions": [
+            "Takes ride requests"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 2,
+          "col": 2,
+          "row": 0,
+          "name": "Trip service",
+          "captions": [
+            "Owns the ride state"
+          ],
+          "notes": [
+            "Requested to completed"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 3,
+          "col": 0,
+          "row": 1,
+          "name": "Driver app",
+          "captions": [
+            "Reports position"
+          ],
+          "notes": [
+            "Every 4 seconds"
+          ],
+          "state": "new"
+        },
+        {
+          "id": 4,
+          "col": 1,
+          "row": 1,
+          "name": "Location stream",
+          "captions": [
+            "Append-only log"
+          ],
+          "notes": [
+            "Keyed by driver ID"
+          ],
+          "state": "new"
+        }
       ],
       "arrows": [
-        {"from": 3, "to": 4, "label": "Send position"}
+        {
+          "from": 0,
+          "to": 2,
+          "label": "Request ride"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "Location ping"
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "label": "Find nearby"
+        },
+        {
+          "from": 4,
+          "to": 2,
+          "label": "Drivers",
+          "offset": 30
+        }
       ]
     },
     {
       "n": 5,
       "caption": "A geo index groups drivers into cells so a search touches a few neighbors.",
       "nodes": [
-        {"id": 0, "col": 0, "row": 0, "name": "Rider app", "captions": ["Requests a ride"], "state": "context"},
-        {"id": 1, "col": 1, "row": 0, "name": "Ride API", "captions": ["Takes ride requests"], "state": "focus"},
-        {"id": 2, "col": 2, "row": 0, "name": "Trip service", "captions": ["Owns the ride state"], "notes": ["Requested to completed"], "state": "focus"},
-        {"id": 3, "col": 0, "row": 1, "name": "Driver app", "captions": ["Reports position"], "notes": ["Every 4 seconds"], "state": "context"},
-        {"id": 4, "col": 1, "row": 1, "name": "Location stream", "captions": ["Append-only log"], "notes": ["Keyed by driver ID"], "state": "focus"},
-        {"id": 5, "col": 2, "row": 1, "name": "Geo index", "captions": ["Drivers by cell"], "notes": ["Geohash or H3"], "state": "new"}
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Rider",
+          "captions": [
+            "Requests a ride"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 1,
+          "col": 0,
+          "row": 2,
+          "name": "Driver",
+          "captions": [
+            "Sends location"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 2,
+          "col": 1,
+          "row": 0,
+          "name": "API servers",
+          "captions": [
+            "Match and track trips"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 3,
+          "col": 2,
+          "row": 0,
+          "name": "Trip DB",
+          "captions": [
+            "Trip state"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 4,
+          "col": 2,
+          "row": 2,
+          "name": "Geo index",
+          "captions": [
+            "Nearby drivers"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 5,
+          "col": 1,
+          "row": 2,
+          "name": "Trip state machine",
+          "captions": [
+            "Controls status"
+          ],
+          "notes": [
+            "Requested → accepted"
+          ],
+          "state": "new"
+        }
       ],
       "arrows": [
-        {"from": 4, "to": 5, "label": "Update cell"},
-        {"from": 1, "to": 5, "label": "Query nearby"}
+        {
+          "from": 0,
+          "to": 2,
+          "label": "Request ride"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "Accept / ping"
+        },
+        {
+          "from": 2,
+          "to": 5,
+          "label": "State change"
+        },
+        {
+          "from": 5,
+          "to": 3,
+          "label": "Store state"
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "label": "Find nearby"
+        }
       ]
     },
     {
       "n": 6,
       "caption": "Matching ranks the drivers in nearby cells and offers the trip.",
-      "aria_extra": ["Rank by pickup time, then by rating."],
+      "aria_extra": [
+        "Rank by pickup time, then by rating."
+      ],
       "nodes": [
-        {"id": 0, "col": 0, "row": 0, "name": "Rider app", "captions": ["Requests a ride"], "state": "focus"},
-        {"id": 1, "col": 1, "row": 0, "name": "Ride API", "captions": ["Takes ride requests"], "state": "focus"},
-        {"id": 2, "col": 2, "row": 0, "name": "Trip service", "captions": ["Owns the ride state"], "notes": ["Rank by pickup time"], "state": "focus"},
-        {"id": 3, "col": 0, "row": 1, "name": "Driver app", "captions": ["Reports position"], "notes": ["Every 4 seconds"], "state": "context"},
-        {"id": 4, "col": 1, "row": 1, "name": "Location stream", "captions": ["Append-only log"], "notes": ["Keyed by driver ID"], "state": "context"},
-        {"id": 5, "col": 2, "row": 1, "name": "Geo index", "captions": ["Drivers by cell"], "notes": ["Geohash or H3"], "state": "focus"}
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Rider app",
+          "captions": [
+            "Requests a ride"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 1,
+          "row": 0,
+          "name": "Ride API",
+          "captions": [
+            "Takes ride requests"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 2,
+          "col": 2,
+          "row": 0,
+          "name": "Trip service",
+          "captions": [
+            "Owns the ride state"
+          ],
+          "notes": [
+            "Rank by pickup time"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 3,
+          "col": 0,
+          "row": 1,
+          "name": "Driver app",
+          "captions": [
+            "Reports position"
+          ],
+          "notes": [
+            "Every 4 seconds"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 4,
+          "col": 1,
+          "row": 1,
+          "name": "Location stream",
+          "captions": [
+            "Append-only log"
+          ],
+          "notes": [
+            "Keyed by driver ID"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 5,
+          "col": 2,
+          "row": 1,
+          "name": "Geo index",
+          "captions": [
+            "Drivers by cell"
+          ],
+          "notes": [
+            "Geohash or H3"
+          ],
+          "state": "focus"
+        }
       ],
       "arrows": [
-        {"from": 5, "to": 2, "label": "Candidate drivers"},
-        {"from": 2, "to": 0, "label": "Offer the ride"}
+        {
+          "from": 0,
+          "to": 2,
+          "label": "Request ride"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "Live pings"
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "label": "Geo update"
+        },
+        {
+          "from": 2,
+          "to": 5,
+          "label": "Trip events"
+        },
+        {
+          "from": 5,
+          "to": 3,
+          "label": "Persist state"
+        }
       ]
     },
     {
       "n": 7,
       "caption": "Pricing turns the estimate into a fare and applies surge when cars are scarce.",
-      "aria_extra": ["Surge rises when demand exceeds supply in a cell."],
+      "aria_extra": [
+        "Surge rises when demand exceeds supply in a cell."
+      ],
       "nodes": [
-        {"id": 0, "col": 0, "row": 0, "name": "Rider app", "captions": ["Requests a ride"], "state": "focus"},
-        {"id": 1, "col": 1, "row": 0, "name": "Ride API", "captions": ["Takes ride requests"], "state": "context"},
-        {"id": 2, "col": 2, "row": 0, "name": "Trip service", "captions": ["Owns the ride state"], "notes": ["Rank by pickup time"], "state": "focus"},
-        {"id": 3, "col": 0, "row": 1, "name": "Driver app", "captions": ["Reports position"], "notes": ["Every 4 seconds"], "state": "context"},
-        {"id": 4, "col": 1, "row": 1, "name": "Location stream", "captions": ["Append-only log"], "notes": ["Keyed by driver ID"], "state": "context"},
-        {"id": 5, "col": 2, "row": 1, "name": "Geo index", "captions": ["Drivers by cell"], "notes": ["Geohash or H3"], "state": "focus"},
-        {"id": 6, "col": 1, "row": 2, "name": "Pricing", "captions": ["Fare and surge"], "notes": ["Demand per cell"], "state": "new"}
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Rider app",
+          "captions": [
+            "Requests a ride"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 1,
+          "row": 0,
+          "name": "Ride API",
+          "captions": [
+            "Takes ride requests"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 2,
+          "col": 2,
+          "row": 0,
+          "name": "Trip service",
+          "captions": [
+            "Owns the ride state"
+          ],
+          "notes": [
+            "Rank by pickup time"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 3,
+          "col": 0,
+          "row": 1,
+          "name": "Driver app",
+          "captions": [
+            "Reports position"
+          ],
+          "notes": [
+            "Every 4 seconds"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 4,
+          "col": 1,
+          "row": 1,
+          "name": "Location stream",
+          "captions": [
+            "Append-only log"
+          ],
+          "notes": [
+            "Keyed by driver ID"
+          ],
+          "state": "context"
+        },
+        {
+          "id": 5,
+          "col": 2,
+          "row": 1,
+          "name": "Geo index",
+          "captions": [
+            "Drivers by cell"
+          ],
+          "notes": [
+            "Geohash or H3"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 6,
+          "col": 1,
+          "row": 2,
+          "name": "Pricing",
+          "captions": [
+            "Fare and surge"
+          ],
+          "notes": [
+            "Demand per cell"
+          ],
+          "state": "new"
+        }
       ],
       "arrows": [
-        {"from": 2, "to": 6, "label": "Request quote"},
-        {"from": 6, "to": 0, "label": "Fare estimate", "offset": 0}
+        {
+          "from": 0,
+          "to": 2,
+          "label": "Request ride"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "Location pings"
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "label": "Supply/demand"
+        },
+        {
+          "from": 4,
+          "to": 2,
+          "label": "Surge price",
+          "offset": 30
+        },
+        {
+          "from": 2,
+          "to": 5,
+          "label": "Trip update"
+        },
+        {
+          "from": 5,
+          "to": 3,
+          "label": "Store state"
+        }
       ]
     },
     {
       "n": 8,
       "caption": "When an index or region fails, matching falls back to raw positions.",
-      "aria_extra": ["A region loses its geo index."],
+      "aria_extra": [
+        "A region loses its geo index."
+      ],
       "nodes": [
-        {"id": 0, "col": 0, "row": 0, "name": "Rider app", "captions": ["Requests a ride"], "state": "focus"},
-        {"id": 1, "col": 1, "row": 0, "name": "Ride API", "captions": ["Takes ride requests"], "state": "focus"},
-        {"id": 2, "col": 2, "row": 0, "name": "Trip service", "captions": ["Owns the ride state"], "notes": ["Rank by pickup time"], "state": "focus"},
-        {"id": 3, "col": 0, "row": 1, "name": "Driver app", "captions": ["Reports position"], "notes": ["Every 4 seconds"], "state": "focus"},
-        {"id": 4, "col": 1, "row": 1, "name": "Location stream", "captions": ["Append-only log"], "notes": ["Rebuilds the index"], "state": "focus"},
-        {"id": 5, "col": 2, "row": 1, "name": "Geo index", "captions": ["Drivers by cell"], "notes": ["May be unavailable"], "state": "focus"},
-        {"id": 6, "col": 1, "row": 2, "name": "Pricing", "captions": ["Fare and surge"], "notes": ["Demand per cell"], "state": "context"}
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Rider app",
+          "captions": [
+            "Requests a ride"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 1,
+          "row": 0,
+          "name": "Ride API",
+          "captions": [
+            "Takes ride requests"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 2,
+          "col": 2,
+          "row": 0,
+          "name": "Trip service",
+          "captions": [
+            "Owns the ride state"
+          ],
+          "notes": [
+            "Rank by pickup time"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 3,
+          "col": 0,
+          "row": 1,
+          "name": "Driver app",
+          "captions": [
+            "Reports position"
+          ],
+          "notes": [
+            "Every 4 seconds"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 4,
+          "col": 1,
+          "row": 1,
+          "name": "Location stream",
+          "captions": [
+            "Append-only log"
+          ],
+          "notes": [
+            "Rebuilds the index"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 5,
+          "col": 2,
+          "row": 1,
+          "name": "Geo index",
+          "captions": [
+            "Drivers by cell"
+          ],
+          "notes": [
+            "May be unavailable"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 6,
+          "col": 1,
+          "row": 2,
+          "name": "Pricing",
+          "captions": [
+            "Fare and surge"
+          ],
+          "notes": [
+            "Demand per cell"
+          ],
+          "state": "context"
+        }
       ],
       "arrows": [
-        {"from": 4, "to": 5, "label": "Rebuild from log"},
-        {"from": 4, "to": 2, "label": "Scan positions", "offset": 0}
+        {
+          "from": 0,
+          "to": 2,
+          "label": "Request ride"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "Location pings"
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "label": "Nearby drivers"
+        },
+        {
+          "from": 4,
+          "to": 2,
+          "label": "Matches",
+          "offset": 30
+        },
+        {
+          "from": 2,
+          "to": 5,
+          "label": "State machine"
+        },
+        {
+          "from": 5,
+          "to": 3,
+          "label": "Persist trip"
+        },
+        {
+          "from": 2,
+          "to": 0,
+          "label": "Status update",
+          "offset": 40
+        }
       ]
     },
     {
       "n": 9,
       "caption": "The finished design: stream positions, index by cell, match, and price.",
       "nodes": [
-        {"id": 0, "col": 0, "row": 0, "name": "Rider app", "captions": ["Requests a ride"], "state": "focus"},
-        {"id": 1, "col": 1, "row": 0, "name": "Ride API", "captions": ["Takes ride requests"], "state": "focus"},
-        {"id": 2, "col": 2, "row": 0, "name": "Trip service", "captions": ["Owns the ride state"], "notes": ["Rank by pickup time"], "state": "focus"},
-        {"id": 3, "col": 0, "row": 1, "name": "Driver app", "captions": ["Reports position"], "notes": ["Every 4 seconds"], "state": "focus"},
-        {"id": 4, "col": 1, "row": 1, "name": "Location stream", "captions": ["Append-only log"], "notes": ["Keyed by driver ID"], "state": "focus"},
-        {"id": 5, "col": 2, "row": 1, "name": "Geo index", "captions": ["Drivers by cell"], "notes": ["Geohash or H3"], "state": "focus"},
-        {"id": 6, "col": 1, "row": 2, "name": "Pricing", "captions": ["Fare and surge"], "notes": ["Demand per cell"], "state": "focus"}
+        {
+          "id": 0,
+          "col": 0,
+          "row": 0,
+          "name": "Rider app",
+          "captions": [
+            "Requests a ride"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 1,
+          "col": 1,
+          "row": 0,
+          "name": "Ride API",
+          "captions": [
+            "Takes ride requests"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 2,
+          "col": 2,
+          "row": 0,
+          "name": "Trip service",
+          "captions": [
+            "Owns the ride state"
+          ],
+          "notes": [
+            "Rank by pickup time"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 3,
+          "col": 0,
+          "row": 1,
+          "name": "Driver app",
+          "captions": [
+            "Reports position"
+          ],
+          "notes": [
+            "Every 4 seconds"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 4,
+          "col": 1,
+          "row": 1,
+          "name": "Location stream",
+          "captions": [
+            "Append-only log"
+          ],
+          "notes": [
+            "Keyed by driver ID"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 5,
+          "col": 2,
+          "row": 1,
+          "name": "Geo index",
+          "captions": [
+            "Drivers by cell"
+          ],
+          "notes": [
+            "Geohash or H3"
+          ],
+          "state": "focus"
+        },
+        {
+          "id": 6,
+          "col": 1,
+          "row": 2,
+          "name": "Pricing",
+          "captions": [
+            "Fare and surge"
+          ],
+          "notes": [
+            "Demand per cell"
+          ],
+          "state": "focus"
+        }
       ],
       "arrows": [
-        {"from": 0, "to": 1, "label": "Request a ride"},
-        {"from": 1, "to": 2, "label": "Create trip"},
-        {"from": 3, "to": 4, "label": "Send position"},
-        {"from": 4, "to": 5, "label": "Update cell"},
-        {"from": 5, "to": 2, "label": "Candidate drivers"},
-        {"from": 2, "to": 6, "label": "Quote the fare"}
+        {
+          "from": 0,
+          "to": 1,
+          "label": "Request a ride"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "Create trip"
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "Send position"
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "label": "Update cell"
+        },
+        {
+          "from": 5,
+          "to": 2,
+          "label": "Candidate drivers"
+        },
+        {
+          "from": 2,
+          "to": 6,
+          "label": "Quote the fare"
+        }
       ]
     }
   ]
