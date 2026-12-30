@@ -333,9 +333,9 @@ function stepPackets(state, dt) {
 function startStageMotion(stage) {
   const svg = stage.querySelector("svg");
   if (!svg) return;
-  armNodeEnter(svg); // replay drop-in on every step
   if (stageStates.has(stage)) return;
 
+  armNodeEnter(svg); // drop-in once when a step becomes visible
   if (reducedMotion()) {
     stageStates.set(stage, { packets: [], paths: [], layer: null, svg, static: true });
     return;
@@ -415,20 +415,27 @@ window.__sdt = {
 
 export const pageTitle = undefined;
 
+let chromeQueued = false;
+
 export async function onNavigate() {
-  applyChrome();
+  scheduleChrome();
 }
 
 // renderHome does not call onNavigate; the shell dispatches this on every route.
-window.addEventListener("course-board:navigate", applyChrome);
+window.addEventListener("course-board:navigate", scheduleChrome);
+
+function scheduleChrome() {
+  if (chromeQueued) return;
+  chromeQueued = true;
+  requestAnimationFrame(async () => {
+    chromeQueued = false;
+    await applyChrome();
+  });
+}
 
 async function applyChrome() {
   ensureTopNav();
-  // wait a frame so the lesson DOM exists
-  requestAnimationFrame(async () => {
-    promoteStepTimeline();
-    ensureTopNav();
-    await hydrateDiagrams();
-    syncDiagramMotion();
-  });
+  promoteStepTimeline();
+  await hydrateDiagrams();
+  syncDiagramMotion();
 }
