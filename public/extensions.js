@@ -94,9 +94,11 @@ async function hydrateDiagrams() {
         stage.innerHTML = text;
         const svg = stage.querySelector("svg");
         if (!svg) return;
-        svg.removeAttribute("width");
+svg.removeAttribute("width");
         svg.removeAttribute("height");
         svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+        // remove the SVG’s internal <style> so our CSS (fonts, 3D, palette) takes over
+        svg.querySelector("style")?.remove();
         img.replaceWith(stage);
         img.dataset.sdtInlined = "1";
       } catch {
