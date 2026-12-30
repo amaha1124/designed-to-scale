@@ -840,3 +840,9 @@ progress {
 .sdt-stage .board-node.is-active .node-paper {
   filter: drop-shadow(3px 5px 0px rgba(70,58,40,0.22)) drop-shadow(0 2px 6px rgba(29,27,24,0.10)) !important;
 }
+.sdt-stage .sdt-node-side { pointer-events: none; }
+.sdt-stage .is-active .sdt-node-side { fill: #ddd2bf !important; stroke: #b4a58a !important; }
+.sdt-stage .is-new .sdt-node-side { fill: #cfe2c8 !important; stroke: #97b68b !important; }
+.sdt-stage .sdt-node-highlight { pointer-events: none; }
+.sdt-stage .sdt-node-shadow { pointer-events: none; }
+.sdt-stage .sdt-floor { pointer-events: none; }

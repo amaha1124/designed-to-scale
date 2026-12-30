@@ -99,6 +99,7 @@ svg.removeAttribute("width");
         svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
         // remove the SVG’s internal <style> so our CSS (fonts, 3D, palette) takes over
         svg.querySelector("style")?.remove();
+        decorateStage(svg);
         img.replaceWith(stage);
         img.dataset.sdtInlined = "1";
       } catch {
@@ -106,6 +107,76 @@ svg.removeAttribute("width");
       }
     }),
   );
+}
+
+function decorateStage(svg) {
+  svg.classList.add("sdt-svg");
+  // floor grid (isometric-feel backdrop)
+  let defs = svg.querySelector("defs");
+  if (!defs) { defs = document.createElementNS(SVG_NS, "defs"); svg.insertBefore(defs, svg.firstChild); }
+  if (!svg.querySelector("#sdt-iso-grid")) {
+    const pat = document.createElementNS(SVG_NS, "pattern");
+    pat.setAttribute("id", "sdt-iso-grid");
+    pat.setAttribute("patternUnits", "userSpaceOnUse");
+    pat.setAttribute("width", "28"); pat.setAttribute("height", "28");
+    const p1 = document.createElementNS(SVG_NS, "path");
+    p1.setAttribute("d", "M 28 0 L 0 0 0 28"); p1.setAttribute("fill","none");
+    p1.setAttribute("stroke","rgba(120,108,90,0.13)"); p1.setAttribute("stroke-width","0.8");
+    pat.appendChild(p1); defs.appendChild(pat);
+  }
+  if (!svg.querySelector(".sdt-floor")) {
+    const vb = (svg.getAttribute("viewBox")||"0 0 1024 600").split(/[\s,]+/).map(Number);
+    const [x,y,w,h] = vb.length===4 ? vb : [0,0,1024,600];
+    const floor = document.createElementNS(SVG_NS, "rect");
+    floor.setAttribute("class","sdt-floor");
+    floor.setAttribute("x", String(x-40)); floor.setAttribute("y", String(y-40));
+    floor.setAttribute("width", String(w+80)); floor.setAttribute("height", String(h+80));
+    floor.setAttribute("fill","url(#sdt-iso-grid)");
+    floor.setAttribute("opacity","0.9");
+    const first = svg.firstChild;
+    // insert after defs
+    const after = defs.nextSibling;
+    svg.insertBefore(floor, after);
+  }
+  // node depth: shadow + top highlight
+  for (const node of svg.querySelectorAll(".board-node")) {
+    if (node.querySelector(".sdt-node-shadow")) continue;
+    const paper = node.querySelector(".node-paper");
+    if (!paper) continue;
+    // get geometry
+    let x=+paper.getAttribute("x")||0, y=+paper.getAttribute("y")||0, w=+paper.getAttribute("width")||180, h=+paper.getAttribute("height")||120;
+    const shadow = document.createElementNS(SVG_NS, "ellipse");
+    shadow.setAttribute("class","sdt-node-shadow");
+    shadow.setAttribute("cx", String(x + w/2 + 4));
+    shadow.setAttribute("cy", String(y + h + 7));
+    shadow.setAttribute("rx", String(w/2 - 6));
+    shadow.setAttribute("ry", "10");
+    shadow.setAttribute("fill","rgba(29,27,24,0.16)");
+    node.insertBefore(shadow, node.firstChild);
+    // side face (fake 3d extrusion)
+    const side = document.createElementNS(SVG_NS, "path");
+    const d = 7;
+    side.setAttribute("class","sdt-node-side");
+    side.setAttribute("d", `M ${x} ${y+h} L ${x+w} ${y+h} L ${x+w+d} ${y+h+d} L ${x+d} ${y+h+d} Z`);
+    side.setAttribute("fill","#d8cdbb");
+    side.setAttribute("stroke","#b8ac98");
+    side.setAttribute("stroke-width","0.8");
+    node.insertBefore(side, paper.nextSibling);
+    // right side
+    const sideR = document.createElementNS(SVG_NS, "path");
+    sideR.setAttribute("class","sdt-node-side");
+    sideR.setAttribute("d", `M ${x+w} ${y} L ${x+w+d} ${y+d} L ${x+w+d} ${y+h+d} L ${x+w} ${y+h} Z`);
+    sideR.setAttribute("fill","#cec1ad");
+    sideR.setAttribute("stroke","#b8ac98");
+    sideR.setAttribute("stroke-width","0.8");
+    node.insertBefore(sideR, paper.nextSibling);
+    // top highlight
+    const hi = document.createElementNS(SVG_NS, "path");
+    hi.setAttribute("class","sdt-node-highlight");
+    hi.setAttribute("d", `M ${x+2} ${y+2} L ${x+w-2} ${y+2} L ${x+w-10} ${y+12} L ${x+10} ${y+12} Z`);
+    hi.setAttribute("fill","rgba(255,255,255,0.45)");
+    node.appendChild(hi);
+  }
 }
 
 function ensurePacketLayer(svg) {
